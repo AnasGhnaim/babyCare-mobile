@@ -1,0 +1,472 @@
+{
+  "app": {
+    "name": "بيبي كير",
+    "tagline": "يوم طفلك، بين يديك"
+  },
+  "common": {
+    "continue": "متابعة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "retry": "إعادة المحاولة",
+    "back": "رجوع",
+    "close": "إغلاق",
+    "loading": "جارٍ التحميل…",
+    "later": "لاحقًا",
+    "done": "تم",
+    "search": "بحث",
+    "today": "اليوم",
+    "comingSoon": "قريبًا",
+    "comingSoonBody": "تعمل على هذه الشاشة في المرحلة القادمة.",
+    "decrease": "إنقاص",
+    "increase": "زيادة"
+  },
+  "states": {
+    "emptyTitle": "لا يوجد شيء هنا بعد",
+    "errorTitle": "تعذّر تحميل البيانات",
+    "offline": "أنت غير متصل بالإنترنت"
+  },
+  "errors": {
+    "unknown": "حدث خطأ غير متوقع. حاول مرة أخرى.",
+    "network": "تعذّر الاتصال بالخادم. تحقّق من الإنترنت.",
+    "unauthorized": "انتهت الجلسة. سجّل الدخول من جديد.",
+    "notFound": "العنصر المطلوب غير موجود.",
+    "notRegistered": "هذا الرقم غير مسجّل. تواصل مع إدارة المنصّة للحصول على دعوة.",
+    "invalidOtp": "رمز التحقق غير صحيح.",
+    "invitationExpired": "انتهت صلاحية الدعوة. اطلب دعوة جديدة.",
+    "mobileOnly": "حسابك مخصّص لتطبيق الهاتف. سجّل الدخول من التطبيق.",
+    "planInUse": "لا يمكن حذف باقة عليها اشتراكات.",
+    "planLimitExceeded": "عدد الأطفال أو الموظفين الحالي أكبر من حدود هذه الباقة.",
+    "phoneInUse": "هذا الرقم مرتبط بحساب مدير أو دعوة أخرى.",
+    "alreadyMember": "هذا الرقم موجود ضمن موظفي الحضانة.",
+    "alreadyInvited": "توجد دعوة معلّقة لهذا الرقم.",
+    "alreadyGuardian": "هذا الرقم مسجّل كولي أمر لهذا الطفل.",
+    "primaryGuardian": "عيّن ولي أمر أساسيًا آخر أولًا.",
+    "cannotDeactivateAdmin": "لا يمكن إلغاء تفعيل مدير الحضانة.",
+    "staffLimitReached": "وصلت إلى حد الموظفين في باقتك، بما في ذلك الدعوات المعلّقة.",
+    "childLimitReached": "وصلت إلى حد الأطفال في باقتك.",
+    "roomFull": "هذه الغرفة ممتلئة.",
+    "roomNotEmpty": "انقل الأطفال من هذه الغرفة قبل حذفها.",
+    "roomCapacityTooLow": "السعة أقل من عدد الأطفال الحالي في الغرفة.",
+    "nurserySuspended": "حضانتك موقوفة حاليًا. راجع صفحة الاشتراك.",
+    "alreadyCheckedIn": "تم تسجيل دخول هذا الطفل اليوم.",
+    "alreadyCheckedOut": "تم تسجيل خروج هذا الطفل.",
+    "attendanceClosed": "لا يمكن تعديل حضور الأيام السابقة.",
+    "pickupNotAuthorized": "هذا الشخص لم يعد مخوّلًا باستلام الطفل.",
+    "childArchived": "هذا الطفل مؤرشف. استعِده لإجراء تغييرات.",
+    "childPresent": "هذا الطفل مسجّل حضوره الآن. سجّل انصرافه قبل الأرشفة.",
+    "webOnly": "هذا الحساب مخصّص للوحة التحكم على الويب. سجّل الدخول من المتصفح.",
+    "activityLocked": "يمكن تعديل نشاطاتك أو حذفها في اليوم نفسه فقط.",
+    "medicationNotAuthorized": "لا يوجد تفويض دواء فعّال لهذا الطفل اليوم.",
+    "photoConsentMissing": "لم يوافق ولي الأمر على تصوير هذا الطفل.",
+    "childNotPresent": "سجّل دخول الطفل أولًا قبل تسجيل النشاطات.",
+    "invalidDates": "التواريخ غير صحيحة. لا يمكن أن يبدأ التفويض قبل اليوم."
+  },
+  "validation": {
+    "phone": "أدخل رقم هاتف أردني صحيحًا، مثل 79 123 4567",
+    "otp": "أدخل الرمز المكوّن من 6 أرقام",
+    "required": "هذا الحقل مطلوب",
+    "tooLong": "النص أطول من المسموح",
+    "number": "أدخل رقمًا",
+    "positive": "يجب أن يكون المبلغ أكبر من صفر",
+    "integer": "أدخل عددًا صحيحًا أكبر من صفر",
+    "tooLarge": "الرقم كبير جدًا",
+    "fils": "3 منازل عشرية كحد أقصى",
+    "date": "أدخل تاريخًا صحيحًا",
+    "futureDate": "لا يمكن اختيار تاريخ في المستقبل",
+    "choosePlan": "اختر باقة",
+    "chooseNursery": "اختر حضانة",
+    "chooseRoom": "اختر غرفة",
+    "chooseTeacher": "اختر معلّمة",
+    "chooseCollector": "حدّد من استلم الطفل",
+    "chooseOne": "اختر خيارًا",
+    "endBeforeStart": "تاريخ الانتهاء قبل تاريخ البدء"
+  },
+  "roles": {
+    "TEACHER": "معلّمة",
+    "PARENT": "ولي أمر"
+  },
+  "auth": {
+    "phoneTitle": "أهلًا بك",
+    "phoneSubtitle": "أدخل رقم هاتفك لنرسل لك رمز التحقق.",
+    "phoneLabel": "رقم الهاتف",
+    "phonePlaceholder": "79 123 4567",
+    "sendCode": "أرسل الرمز",
+    "otpTitle": "أدخل رمز التحقق",
+    "otpSubtitle": "أرسلنا رمزًا من 6 أرقام إلى",
+    "otpLabel": "رمز التحقق",
+    "verify": "تحقّق",
+    "changeNumber": "تغيير الرقم",
+    "resend": "إعادة إرسال الرمز",
+    "resendIn": "إعادة الإرسال بعد {{seconds}} ث",
+    "codeSent": "تم إرسال رمز جديد",
+    "devHint": "تجريبي: الرمز 123456",
+    "invitationsTitle": "لديك دعوة",
+    "invitationsSubtitle": "اقبل الدعوة للانضمام إلى الحضانة.",
+    "invitationRoleTeacher": "انضمّي كمعلّمة",
+    "invitationRoleParent": "ولي أمر {{child}}",
+    "invitationExpires": "تنتهي في {{date}}",
+    "accept": "قبول",
+    "profileTitle": "ما اسمك؟",
+    "profileSubtitle": "سيظهر اسمك للمعلّمات وأولياء الأمور.",
+    "nameLabel": "الاسم الكامل",
+    "namePlaceholder": "مثال: سلمى النابلسي",
+    "chooseRoleTitle": "كيف تريد الدخول؟",
+    "chooseRoleSubtitle": "حسابك مرتبط بأكثر من دور. يمكنك التبديل لاحقًا من الإعدادات.",
+    "teacherRoleBody": "سجّل الحضور والنشاطات في {{nursery}}",
+    "parentRoleBody": "تابع يوم أطفالك لحظة بلحظة",
+    "suspendedTitle": "الحضانة موقوفة مؤقتًا",
+    "suspendedBody": "الخدمة متوقفة حاليًا لهذه الحضانة. تواصل مع إدارة الحضانة لمزيد من المعلومات.",
+    "signOut": "تسجيل الخروج"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "profile": "الملف الشخصي",
+    "language": "اللغة",
+    "languageAr": "العربية",
+    "languageEn": "English",
+    "languageRestart": "سيُعاد تشغيل التطبيق لتطبيق اللغة.",
+    "switchRole": "التبديل إلى {{role}}",
+    "signOut": "تسجيل الخروج",
+    "signOutConfirm": "هل تريد تسجيل الخروج من هذا الجهاز؟",
+    "saved": "تم الحفظ",
+    "version": "الإصدار {{version}}"
+  },
+  "nav": {
+    "today": "اليوم",
+    "attendance": "الحضور",
+    "settings": "الإعدادات",
+    "home": "الرئيسية",
+    "photos": "الصور",
+    "medications": "الأدوية",
+    "more": "المزيد"
+  },
+  "greeting": {
+    "morning": "صباح الخير، {{name}}",
+    "afternoon": "مساء الخير، {{name}}"
+  },
+  "age": {
+    "months_zero": "{{count}} شهر",
+    "months_one": "شهر واحد",
+    "months_two": "شهران",
+    "months_few": "{{count}} أشهر",
+    "months_many": "{{count}} شهرًا",
+    "months_other": "{{count}} شهر",
+    "years_zero": "{{count}} سنة",
+    "years_one": "سنة واحدة",
+    "years_two": "سنتان",
+    "years_few": "{{count}} سنوات",
+    "years_many": "{{count}} سنة",
+    "years_other": "{{count}} سنة"
+  },
+  "duration": {
+    "minutes_zero": "{{count}} دقيقة",
+    "minutes_one": "دقيقة",
+    "minutes_two": "دقيقتان",
+    "minutes_few": "{{count}} دقائق",
+    "minutes_many": "{{count}} دقيقة",
+    "minutes_other": "{{count}} دقيقة",
+    "hours_zero": "{{count}} ساعة",
+    "hours_one": "ساعة",
+    "hours_two": "ساعتان",
+    "hours_few": "{{count}} ساعات",
+    "hours_many": "{{count}} ساعة",
+    "hours_other": "{{count}} ساعة",
+    "hoursMinutes": "{{hours}} س {{minutes}} د"
+  },
+  "activityTypes": {
+    "FEEDING": "حليب",
+    "SLEEP": "نوم",
+    "DIAPER": "حفاض",
+    "MEAL": "وجبة",
+    "HEALTH": "صحة",
+    "MEDICATION": "دواء",
+    "PHOTO": "صورة",
+    "ATTENDANCE": "حضور"
+  },
+  "units": {
+    "ml": "{{value}} مل",
+    "celsius": "{{value}}°م"
+  },
+  "presence": {
+    "NOT_ARRIVED": "لم يصل",
+    "PRESENT": "حاضر",
+    "LEFT": "غادر"
+  },
+  "today": {
+    "mine": "أطفالي",
+    "all": "الكل",
+    "allRooms": "كل الغرف",
+    "searchPlaceholder": "ابحث باسم الطفل",
+    "empty": "لا يوجد أطفال",
+    "emptyMine": "لا يوجد أطفال مسندون إليك. جرّب «الكل».",
+    "emptySearch": "لا توجد نتائج",
+    "sleepingSince": "نائم منذ {{time}}",
+    "wokeUp": "استيقظ",
+    "noActivityYet": "لا نشاط بعد اليوم"
+  },
+  "child": {
+    "allergies": "حساسية",
+    "medicalNotes": "ملاحظات طبية",
+    "feedingInstructions": "تعليمات التغذية",
+    "summary": {
+      "milk": "حليب",
+      "sleep": "نوم",
+      "diapers": "حفاضات",
+      "meals": "وجبات"
+    },
+    "medicationsDue": "أدوية اليوم",
+    "giveDose": "إعطاء جرعة",
+    "dosesGiven_zero": "لم تُعطَ جرعات",
+    "dosesGiven_one": "أُعطيت جرعة واحدة اليوم",
+    "dosesGiven_two": "أُعطيت جرعتان اليوم",
+    "dosesGiven_few": "أُعطيت {{count}} جرعات اليوم",
+    "dosesGiven_many": "أُعطيت {{count}} جرعة اليوم",
+    "dosesGiven_other": "أُعطيت {{count}} جرعة اليوم",
+    "timeline": "نشاطات اليوم",
+    "emptyTimeline": "لم تُسجَّل نشاطات اليوم بعد",
+    "logActivity": "تسجيل نشاط",
+    "notArrivedHint": "سجّل دخول الطفل أولًا. يمكن تسجيل الملاحظات الصحية في أي وقت.",
+    "recordedBy": "سجّلتها: {{name}}",
+    "late": "سُجّل متأخرًا",
+    "activityActions": "خيارات النشاط",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleteTitle": "حذف هذا النشاط؟",
+    "deleteBody": "سيختفي من سجل اليوم لدى المعلّمات وأولياء الأمور."
+  },
+  "attendance": {
+    "title": "الحضور",
+    "checkIn": "تسجيل دخول",
+    "checkOut": "تسجيل خروج",
+    "checkedIn": "تم تسجيل الدخول",
+    "checkedOut": "تم تسجيل الخروج",
+    "checkInUndone": "تم التراجع عن الدخول",
+    "checkOutUndone": "تم التراجع عن الخروج",
+    "undoCheckIn": "تراجع عن الدخول",
+    "undoCheckOut": "تراجع عن الخروج",
+    "undoCheckInBody": "سيعود {{name}} إلى «لم يصل».",
+    "undoCheckOutBody": "سيعود {{name}} إلى «حاضر».",
+    "whoCollected": "من استلم {{name}}؟",
+    "guardians": "أولياء الأمور",
+    "pickups": "المخوّلون بالاستلام",
+    "confirmCheckOut": "تأكيد الخروج",
+    "arrived": "وصل {{time}}",
+    "arrivedBy": "وصل {{time}} · سجّلته {{name}}",
+    "collectedBy": "استلمه {{name}} · {{time}}",
+    "in": "دخول",
+    "out": "خروج"
+  },
+  "log": {
+    "newTitle": "تسجيل {{type}}",
+    "editTitle": "تعديل {{type}}",
+    "time": "الوقت",
+    "now": "الآن",
+    "minutesAgo": "قبل {{count}} د",
+    "custom": "وقت آخر",
+    "hour": "الساعة",
+    "minute": "الدقيقة",
+    "note": "ملاحظة (اختياري)",
+    "notePlaceholder": "أي تفاصيل تهمّ الأهل",
+    "save": "حفظ",
+    "saved": "تم الحفظ",
+    "updated": "تم التعديل",
+    "deleted": "تم الحذف",
+    "wokeUpSaved": "تم تسجيل الاستيقاظ",
+    "feeding": {
+      "offered": "الكمية المقدّمة",
+      "consumed": "الكمية التي شربها",
+      "finished": "أنهى الكمية",
+      "ofOffered": "{{consumed}} من {{offered}}"
+    },
+    "sleep": {
+      "fellAsleep": "وقت النوم",
+      "start": "بدء النوم",
+      "openHint": "سيظهر «نائم الآن» حتى تضغطي «استيقظ».",
+      "alreadyAwake": "استيقظ بالفعل",
+      "wokeAt": "وقت الاستيقاظ"
+    },
+    "meal": {
+      "amount": "كم أكل؟",
+      "items": "ماذا أكل؟ (اختياري)",
+      "itemsPlaceholder": "مثال: أرز وخضار"
+    },
+    "health": {
+      "addTemperature": "إضافة الحرارة",
+      "temperature": "درجة الحرارة",
+      "symptoms": "الأعراض"
+    },
+    "medication": {
+      "which": "الدواء",
+      "dose": "الجرعة المعطاة"
+    },
+    "photo": {
+      "camera": "الكاميرا",
+      "library": "المعرض",
+      "caption": "وصف (اختياري)",
+      "captionPlaceholder": "مثال: نشاط الرسم",
+      "remove": "إزالة الصورة",
+      "required": "أضف صورة واحدة على الأقل",
+      "permissionDenied": "اسمح للتطبيق باستخدام الكاميرا من الإعدادات.",
+      "count_zero": "لا صور",
+      "count_one": "صورة واحدة",
+      "count_two": "صورتان",
+      "count_few": "{{count}} صور",
+      "count_many": "{{count}} صورة",
+      "count_other": "{{count}} صورة"
+    }
+  },
+  "enums": {
+    "milkType": {
+      "BREAST": "رضاعة طبيعية",
+      "FORMULA": "حليب صناعي",
+      "MIXED": "مختلط"
+    },
+    "diaperKind": {
+      "WET": "مبلل",
+      "DIRTY": "متّسخ",
+      "BOTH": "مبلل ومتّسخ",
+      "DRY": "جاف"
+    },
+    "mealType": {
+      "BREAKFAST": "فطور",
+      "SNACK": "وجبة خفيفة",
+      "LUNCH": "غداء",
+      "DINNER": "عشاء"
+    },
+    "mealAmount": {
+      "ALL": "أكل كل الكمية",
+      "MOST": "أكل معظمها",
+      "HALF": "أكل النصف",
+      "LITTLE": "أكل القليل",
+      "NONE": "لم يأكل"
+    },
+    "symptom": {
+      "FEVER": "حرارة",
+      "COUGH": "سعال",
+      "RUNNY_NOSE": "رشح",
+      "VOMITING": "استفراغ",
+      "DIARRHEA": "إسهال",
+      "RASH": "طفح جلدي",
+      "TEETHING": "تسنين",
+      "LOW_APPETITE": "قلة شهية"
+    }
+  },
+  "home": {
+    "title": "يوم {{name}}",
+    "notArrived": "لم يصل بعد اليوم",
+    "absentThatDay": "لم يحضر في هذا اليوم",
+    "arrived": "الوصول {{time}} · سجّلته {{name}}",
+    "left": "المغادرة {{time}} · مع {{name}}",
+    "previousDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
+    "yesterday": "أمس",
+    "emptyToday": "لا توجد نشاطات بعد. ستظهر هنا فور تسجيلها.",
+    "emptyDay": "لا توجد نشاطات في هذا اليوم",
+    "noChildren": "لا يوجد أطفال مرتبطون بحسابك"
+  },
+  "photos": {
+    "title": "الصور",
+    "empty": "لا توجد صور بعد",
+    "emptyBody": "ستظهر هنا الصور التي تلتقطها المعلّمات.",
+    "open": "فتح الصورة",
+    "save": "حفظ في الجهاز",
+    "saved": "تم حفظ الصورة",
+    "permissionDenied": "اسمح للتطبيق بحفظ الصور من الإعدادات."
+  },
+  "medications": {
+    "title": "الأدوية",
+    "new": "تفويض جديد",
+    "submit": "إرسال التفويض",
+    "created": "تم إرسال التفويض للحضانة",
+    "revoked": "تم إلغاء التفويض",
+    "revoke": "إلغاء التفويض",
+    "revokeTitle": "إلغاء هذا التفويض؟",
+    "revokeBody": "لن تتمكن المعلّمات من إعطاء {{medication}} بعد الآن.",
+    "empty": "لا توجد تفويضات أدوية",
+    "emptyBody": "أضف تفويضًا ليتمكن فريق الحضانة من إعطاء الدواء.",
+    "approvedBy": "بموافقة: {{name}}",
+    "forChild": "للطفل: {{name}}",
+    "until": "حتى {{date}}",
+    "doses_zero": "لا جرعات",
+    "doses_one": "جرعة واحدة أُعطيت",
+    "doses_two": "جرعتان أُعطيتا",
+    "doses_few": "{{count}} جرعات أُعطيت",
+    "doses_many": "{{count}} جرعة أُعطيت",
+    "doses_other": "{{count}} جرعة أُعطيت",
+    "days_zero": "{{count}} يوم",
+    "days_one": "يوم واحد",
+    "days_two": "يومان",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "days_other": "{{count}} يوم",
+    "status": {
+      "ACTIVE": "فعّال",
+      "UPCOMING": "قادم",
+      "ENDED": "منتهٍ",
+      "REVOKED": "ملغى"
+    },
+    "fields": {
+      "medication": "اسم الدواء",
+      "dosage": "الجرعة والتوقيت",
+      "startDate": "يبدأ من",
+      "duration": "المدة",
+      "note": "ملاحظات (اختياري)"
+    },
+    "placeholders": {
+      "medication": "مثال: باراسيتامول",
+      "dosage": "مثال: 5 مل بعد الغداء",
+      "note": "أي تعليمات إضافية للمعلّمة"
+    }
+  },
+  "more": {
+    "title": "المزيد",
+    "profile": "ملف الطفل",
+    "reports": "التقارير",
+    "notifications": "الإشعارات"
+  },
+  "profile": {
+    "nursery": "الحضانة والغرفة",
+    "teachers": "المعلّمات",
+    "guardians": "أولياء الأمور",
+    "pickups": "المخوّلون بالاستلام",
+    "noTeachers": "لم تُعيَّن معلّمة بعد",
+    "noPickups": "لا يوجد مخوّلون إضافيون",
+    "readOnly": "لتعديل هذه المعلومات تواصل مع إدارة الحضانة.",
+    "assignment": {
+      "PRIMARY": "أساسية",
+      "BACKUP": "احتياط"
+    }
+  },
+  "reports": {
+    "empty": "لا توجد تقارير بعد",
+    "open": "فتح",
+    "preparing": "قيد التحضير",
+    "period": {
+      "DAILY": "تقرير يومي",
+      "WEEKLY": "تقرير أسبوعي",
+      "MONTHLY": "تقرير شهري"
+    }
+  },
+  "notifications": {
+    "empty": "لا توجد إشعارات",
+    "markAllRead": "تعليم الكل كمقروء",
+    "unread": "غير مقروء",
+    "prefsTitle": "الإشعارات",
+    "categories": {
+      "ATTENDANCE": "الوصول والمغادرة",
+      "ACTIVITIES": "الملاحظات الصحية",
+      "PHOTOS": "الصور الجديدة",
+      "MEDICATIONS": "جرعات الأدوية",
+      "REPORTS": "التقارير"
+    },
+    "messages": {
+      "checkedIn": "وصل {{child}} إلى الحضانة",
+      "checkedOut": "غادر {{child}} الحضانة مع {{name}}",
+      "newPhotos": "صور جديدة لـ {{child}}",
+      "doseGiven": "أُعطي {{child}} جرعة {{medication}}",
+      "healthNote": "ملاحظة صحية جديدة عن {{child}}",
+      "reportReady": "تقرير {{child}} جاهز"
+    }
+  }
+}

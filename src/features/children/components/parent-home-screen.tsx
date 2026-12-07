@@ -1,0 +1,95 @@
+import { ClipboardList, Users } from 'lucide-react-native'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { View } from 'react-native'
+import { Screen } from '@/components/ui/screen'
+import { Skeleton, SkeletonList } from '@/components/ui/skeleton'
+import { EmptyState, ErrorState } from '@/components/ui/states'
+import { Text } from '@/components/ui/text'
+import { ActivityCard } from '@/features/activities/components/activity-card'
+import { SummaryStrip } from '@/features/activities/components/summary-strip'
+import { useAuthGate } from '@/features/auth/hooks'
+import { hourInZone, todayInZone } from '@/lib/format'
+import { useChildDay, useSelectedChild } from '../parent-hooks'
+import { ChildSwitcher } from './child-switcher'
+import { DayNav } from './day-nav'
+import { PresenceCard } from './presence-card'
+
+/** Parent home: who, where, and the day so far. Refreshes every 30 s while showing today. */
+export function ParentHomeScreen() {
+  const { t } = useTranslation()
+  const { me } = useAuthGate()
+  const { children, list, child, select } = useSelectedChild()
+  const [day, setDay] = useState<string | null>(null)
+  const query = useChildDay(child?.id, day)
+
+  if (children.isPending) {
+    return (
+      <Screen>
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-28 rounded-2xl" />
+        <SkeletonList count={3} />
+      </Screen>
+    )
+  }
+  if (children.error) {
+    return (
+      <Screen>
+        <ErrorState error={children.error} onRetry={() => void children.refetch()} />
+      </Screen>
+    )
+  }
+  if (!child) {
+    return (
+      <Screen>
+        <EmptyState icon={Users} title={t('home.noChildren')} />
+      </Screen>
+    )
+  }
+
+  const timeZone = child.timezone
+  const firstName = (name: string) => name.split(' ')[0] ?? name
+  const greeting = hourInZone(new Date(), timeZone) < 12 ? 'greeting.morning' : 'greeting.afternoon'
+  const data = query.data
+
+  return (
+    <Screen
+      refreshing={query.isRefetching}
+      onRefresh={() => {
+        void children.refetch()
+        void query.refetch()
+      }}
+    >
+      <View className="gap-1 pt-2">
+        <Text tone="muted">{t(greeting, { name: firstName(me?.user?.name ?? '') })}</Text>
+        <Text variant="display">{t('home.title', { name: firstName(child.name) })}</Text>
+      </View>
+      <ChildSwitcher
+        list={list}
+        selectedId={child.id}
+        onSelect={(id) => {
+          select(id)
+          setDay(null)
+        }}
+      />
+      <PresenceCard child={child} day={data} />
+      <DayNav today={todayInZone(timeZone)} value={day} onChange={setDay} />
+      {query.isPending ? (
+        <SkeletonList count={3} />
+      ) : query.error || !data ? (
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <>
+          <SummaryStrip summary={data.summary} />
+          {data.activities.length === 0 ? (
+            <EmptyState icon={ClipboardList} title={t(data.isToday ? 'home.emptyToday' : 'home.emptyDay')} />
+          ) : (
+            [...data.activities]
+              .reverse()
+              .map((activity) => <ActivityCard key={activity.id} activity={activity} timeZone={timeZone} />)
+          )}
+        </>
+      )}
+    </Screen>
+  )
+}

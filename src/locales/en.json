@@ -1,0 +1,440 @@
+{
+  "app": {
+    "name": "BabyCare",
+    "tagline": "Your child’s day, in your hands"
+  },
+  "common": {
+    "continue": "Continue",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "retry": "Try again",
+    "back": "Back",
+    "close": "Close",
+    "loading": "Loading…",
+    "later": "Later",
+    "done": "Done",
+    "search": "Search",
+    "today": "Today",
+    "comingSoon": "Coming soon",
+    "comingSoonBody": "This screen arrives in the next step.",
+    "decrease": "Decrease",
+    "increase": "Increase"
+  },
+  "states": {
+    "emptyTitle": "Nothing here yet",
+    "errorTitle": "Couldn’t load this",
+    "offline": "You’re offline"
+  },
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "network": "Couldn't reach the server. Check your connection.",
+    "unauthorized": "Your session has ended. Please sign in again.",
+    "notFound": "We couldn't find what you were looking for.",
+    "notRegistered": "This number isn't registered. Contact the platform team for an invitation.",
+    "invalidOtp": "That verification code is incorrect.",
+    "invitationExpired": "This invitation has expired. Ask for a new one.",
+    "mobileOnly": "Your account is for the mobile app. Please sign in there.",
+    "planInUse": "A plan with subscribers can't be deleted.",
+    "planLimitExceeded": "This nursery's children or staff exceed that plan's limits.",
+    "phoneInUse": "This number already belongs to an admin or another invitation.",
+    "alreadyMember": "This person is already on your staff.",
+    "alreadyInvited": "This number already has a pending invitation.",
+    "alreadyGuardian": "This number is already a guardian of this child.",
+    "primaryGuardian": "Choose another primary guardian first.",
+    "cannotDeactivateAdmin": "The nursery admin can't be deactivated.",
+    "staffLimitReached": "You've reached your plan's staff limit, including pending invitations.",
+    "childLimitReached": "You've reached your plan's children limit.",
+    "roomFull": "This room is full.",
+    "roomNotEmpty": "Move the children out of this room before deleting it.",
+    "roomCapacityTooLow": "Capacity is below the number of children in this room.",
+    "nurserySuspended": "Your nursery is suspended. See the Subscription page.",
+    "alreadyCheckedIn": "This child is already checked in today.",
+    "alreadyCheckedOut": "This child is already checked out.",
+    "attendanceClosed": "Earlier days can't be changed.",
+    "pickupNotAuthorized": "This person is no longer authorized to collect the child.",
+    "childArchived": "This child is archived. Restore them to make changes.",
+    "childPresent": "This child is checked in. Check them out before archiving.",
+    "webOnly": "This account is for the web dashboard. Please sign in from a browser.",
+    "activityLocked": "You can edit or delete your activities on the same day only.",
+    "medicationNotAuthorized": "There is no active medication authorization for this child today.",
+    "photoConsentMissing": "The guardians haven’t agreed to photos of this child.",
+    "childNotPresent": "Check the child in before logging activities.",
+    "invalidDates": "These dates are not valid. An authorization can’t start before today."
+  },
+  "validation": {
+    "phone": "Enter a valid Jordanian mobile number, e.g. 79 123 4567",
+    "otp": "Enter the 6-digit code",
+    "required": "This field is required",
+    "tooLong": "This text is too long",
+    "number": "Enter a number",
+    "positive": "Must be greater than zero",
+    "integer": "Enter a whole number of 1 or more",
+    "tooLarge": "This number is too large",
+    "fils": "Use at most 3 decimals",
+    "date": "Enter a valid date",
+    "futureDate": "The date can't be in the future",
+    "choosePlan": "Choose a plan",
+    "chooseNursery": "Choose a nursery",
+    "chooseRoom": "Choose a room",
+    "chooseTeacher": "Choose a teacher",
+    "chooseCollector": "Choose who collected the child",
+    "chooseOne": "Choose an option",
+    "endBeforeStart": "The end date is before the start date"
+  },
+  "roles": {
+    "TEACHER": "Teacher",
+    "PARENT": "Parent"
+  },
+  "auth": {
+    "phoneTitle": "Welcome",
+    "phoneSubtitle": "Enter your phone number and we’ll text you a code.",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "79 123 4567",
+    "sendCode": "Send code",
+    "otpTitle": "Enter the code",
+    "otpSubtitle": "We sent a 6-digit code to",
+    "otpLabel": "Verification code",
+    "verify": "Verify",
+    "changeNumber": "Change number",
+    "resend": "Resend code",
+    "resendIn": "Resend in {{seconds}}s",
+    "codeSent": "A new code is on its way",
+    "devHint": "Demo: the code is 123456",
+    "invitationsTitle": "You’re invited",
+    "invitationsSubtitle": "Accept to join the nursery.",
+    "invitationRoleTeacher": "Join as a teacher",
+    "invitationRoleParent": "Guardian of {{child}}",
+    "invitationExpires": "Expires {{date}}",
+    "accept": "Accept",
+    "profileTitle": "What’s your name?",
+    "profileSubtitle": "Teachers and parents will see this name.",
+    "nameLabel": "Full name",
+    "namePlaceholder": "e.g. Salma Nabulsi",
+    "chooseRoleTitle": "How do you want to continue?",
+    "chooseRoleSubtitle": "Your account has more than one role. You can switch later in Settings.",
+    "teacherRoleBody": "Take attendance and log activities at {{nursery}}",
+    "parentRoleBody": "Follow your children’s day as it happens",
+    "suspendedTitle": "This nursery is paused",
+    "suspendedBody": "Service is currently suspended for this nursery. Please contact the nursery for details.",
+    "signOut": "Sign out"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "language": "Language",
+    "languageAr": "العربية",
+    "languageEn": "English",
+    "languageRestart": "The app will restart to apply the language.",
+    "switchRole": "Switch to {{role}}",
+    "signOut": "Sign out",
+    "signOutConfirm": "Sign out of this device?",
+    "saved": "Saved",
+    "version": "Version {{version}}"
+  },
+  "nav": {
+    "today": "Today",
+    "attendance": "Attendance",
+    "settings": "Settings",
+    "home": "Home",
+    "photos": "Photos",
+    "medications": "Medications",
+    "more": "More"
+  },
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}"
+  },
+  "age": {
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years"
+  },
+  "duration": {
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
+  "activityTypes": {
+    "FEEDING": "Milk",
+    "SLEEP": "Sleep",
+    "DIAPER": "Diaper",
+    "MEAL": "Meal",
+    "HEALTH": "Health",
+    "MEDICATION": "Medication",
+    "PHOTO": "Photo",
+    "ATTENDANCE": "Attendance"
+  },
+  "units": {
+    "ml": "{{value}} ml",
+    "celsius": "{{value}}°C"
+  },
+  "presence": {
+    "NOT_ARRIVED": "Not arrived",
+    "PRESENT": "Present",
+    "LEFT": "Checked out"
+  },
+  "today": {
+    "mine": "My children",
+    "all": "All",
+    "allRooms": "All rooms",
+    "searchPlaceholder": "Search by name",
+    "empty": "No children",
+    "emptyMine": "No children are assigned to you. Try “All”.",
+    "emptySearch": "No results",
+    "sleepingSince": "Sleeping since {{time}}",
+    "wokeUp": "Woke up",
+    "noActivityYet": "Nothing logged yet today"
+  },
+  "child": {
+    "allergies": "Allergies",
+    "medicalNotes": "Medical notes",
+    "feedingInstructions": "Feeding instructions",
+    "summary": {
+      "milk": "Milk",
+      "sleep": "Sleep",
+      "diapers": "Diapers",
+      "meals": "Meals"
+    },
+    "medicationsDue": "Medications today",
+    "giveDose": "Give dose",
+    "dosesGiven_one": "{{count}} dose given today",
+    "dosesGiven_other": "{{count}} doses given today",
+    "timeline": "Today",
+    "emptyTimeline": "Nothing logged today yet",
+    "logActivity": "Log activity",
+    "notArrivedHint": "Check the child in first. Health notes can be logged any time.",
+    "recordedBy": "By {{name}}",
+    "late": "Recorded late",
+    "activityActions": "Activity options",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete this activity?",
+    "deleteBody": "It will disappear from today for teachers and parents."
+  },
+  "attendance": {
+    "title": "Attendance",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "checkedIn": "Checked in",
+    "checkedOut": "Checked out",
+    "checkInUndone": "Check-in undone",
+    "checkOutUndone": "Check-out undone",
+    "undoCheckIn": "Undo check-in",
+    "undoCheckOut": "Undo check-out",
+    "undoCheckInBody": "{{name}} goes back to “Not arrived”.",
+    "undoCheckOutBody": "{{name}} goes back to “Present”.",
+    "whoCollected": "Who collected {{name}}?",
+    "guardians": "Guardians",
+    "pickups": "Authorized pickups",
+    "confirmCheckOut": "Confirm check-out",
+    "arrived": "Arrived {{time}}",
+    "arrivedBy": "Arrived {{time}} · by {{name}}",
+    "collectedBy": "Collected by {{name}} · {{time}}",
+    "in": "In",
+    "out": "Out"
+  },
+  "log": {
+    "newTitle": "Log {{type}}",
+    "editTitle": "Edit {{type}}",
+    "time": "Time",
+    "now": "Now",
+    "minutesAgo": "−{{count}} min",
+    "custom": "Other time",
+    "hour": "Hour",
+    "minute": "Minute",
+    "note": "Note (optional)",
+    "notePlaceholder": "Anything parents should know",
+    "save": "Save",
+    "saved": "Saved",
+    "updated": "Updated",
+    "deleted": "Deleted",
+    "wokeUpSaved": "Wake-up saved",
+    "feeding": {
+      "offered": "Offered",
+      "consumed": "Drank",
+      "finished": "Finished it all",
+      "ofOffered": "{{consumed}} of {{offered}}"
+    },
+    "sleep": {
+      "fellAsleep": "Fell asleep",
+      "start": "Start sleep",
+      "openHint": "Shows “Sleeping” until you tap “Woke up”.",
+      "alreadyAwake": "Already woke up",
+      "wokeAt": "Woke up at"
+    },
+    "meal": {
+      "amount": "How much?",
+      "items": "What was eaten? (optional)",
+      "itemsPlaceholder": "e.g. rice and vegetables"
+    },
+    "health": {
+      "addTemperature": "Add temperature",
+      "temperature": "Temperature",
+      "symptoms": "Symptoms"
+    },
+    "medication": {
+      "which": "Medication",
+      "dose": "Dose given"
+    },
+    "photo": {
+      "camera": "Camera",
+      "library": "Gallery",
+      "caption": "Caption (optional)",
+      "captionPlaceholder": "e.g. Drawing time",
+      "remove": "Remove photo",
+      "required": "Add at least one photo",
+      "permissionDenied": "Allow camera access in Settings.",
+      "count_one": "{{count}} photo",
+      "count_other": "{{count}} photos"
+    }
+  },
+  "enums": {
+    "milkType": {
+      "BREAST": "Breast milk",
+      "FORMULA": "Formula",
+      "MIXED": "Mixed"
+    },
+    "diaperKind": {
+      "WET": "Wet",
+      "DIRTY": "Dirty",
+      "BOTH": "Wet + dirty",
+      "DRY": "Dry"
+    },
+    "mealType": {
+      "BREAKFAST": "Breakfast",
+      "SNACK": "Snack",
+      "LUNCH": "Lunch",
+      "DINNER": "Dinner"
+    },
+    "mealAmount": {
+      "ALL": "Ate it all",
+      "MOST": "Ate most",
+      "HALF": "Ate half",
+      "LITTLE": "Ate a little",
+      "NONE": "Didn’t eat"
+    },
+    "symptom": {
+      "FEVER": "Fever",
+      "COUGH": "Cough",
+      "RUNNY_NOSE": "Runny nose",
+      "VOMITING": "Vomiting",
+      "DIARRHEA": "Diarrhea",
+      "RASH": "Rash",
+      "TEETHING": "Teething",
+      "LOW_APPETITE": "Low appetite"
+    }
+  },
+  "home": {
+    "title": "{{name}}’s day",
+    "notArrived": "Not arrived yet today",
+    "absentThatDay": "Didn’t attend that day",
+    "arrived": "Arrived {{time}} · by {{name}}",
+    "left": "Left {{time}} · with {{name}}",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "yesterday": "Yesterday",
+    "emptyToday": "Nothing yet. Activities appear here as soon as they’re logged.",
+    "emptyDay": "No activities that day",
+    "noChildren": "No children are linked to your account"
+  },
+  "photos": {
+    "title": "Photos",
+    "empty": "No photos yet",
+    "emptyBody": "Photos taken by the teachers will appear here.",
+    "open": "Open photo",
+    "save": "Save to device",
+    "saved": "Photo saved",
+    "permissionDenied": "Allow saving photos in Settings."
+  },
+  "medications": {
+    "title": "Medications",
+    "new": "New authorization",
+    "submit": "Send authorization",
+    "created": "Authorization sent to the nursery",
+    "revoked": "Authorization revoked",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke this authorization?",
+    "revokeBody": "Teachers will no longer be able to give {{medication}}.",
+    "empty": "No medication authorizations",
+    "emptyBody": "Add one so the nursery team can give the medication.",
+    "approvedBy": "Approved by {{name}}",
+    "forChild": "For {{name}}",
+    "until": "Until {{date}}",
+    "doses_one": "{{count}} dose given",
+    "doses_other": "{{count}} doses given",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "status": {
+      "ACTIVE": "Active",
+      "UPCOMING": "Upcoming",
+      "ENDED": "Ended",
+      "REVOKED": "Revoked"
+    },
+    "fields": {
+      "medication": "Medication",
+      "dosage": "Dose and timing",
+      "startDate": "Starts",
+      "duration": "Duration",
+      "note": "Notes (optional)"
+    },
+    "placeholders": {
+      "medication": "e.g. Paracetamol",
+      "dosage": "e.g. 5 ml after lunch",
+      "note": "Anything else the teacher should know"
+    }
+  },
+  "more": {
+    "title": "More",
+    "profile": "Child profile",
+    "reports": "Reports",
+    "notifications": "Notifications"
+  },
+  "profile": {
+    "nursery": "Nursery and room",
+    "teachers": "Teachers",
+    "guardians": "Guardians",
+    "pickups": "Authorized pickups",
+    "noTeachers": "No teacher assigned yet",
+    "noPickups": "No other authorized pickups",
+    "readOnly": "To change this information, contact the nursery.",
+    "assignment": {
+      "PRIMARY": "Primary",
+      "BACKUP": "Backup"
+    }
+  },
+  "reports": {
+    "empty": "No reports yet",
+    "open": "Open",
+    "preparing": "Being prepared",
+    "period": {
+      "DAILY": "Daily report",
+      "WEEKLY": "Weekly report",
+      "MONTHLY": "Monthly report"
+    }
+  },
+  "notifications": {
+    "empty": "No notifications",
+    "markAllRead": "Mark all read",
+    "unread": "Unread",
+    "prefsTitle": "Notifications",
+    "categories": {
+      "ATTENDANCE": "Arrival and pick-up",
+      "ACTIVITIES": "Health notes",
+      "PHOTOS": "New photos",
+      "MEDICATIONS": "Medication doses",
+      "REPORTS": "Reports"
+    },
+    "messages": {
+      "checkedIn": "{{child}} arrived at the nursery",
+      "checkedOut": "{{child}} left with {{name}}",
+      "newPhotos": "New photos of {{child}}",
+      "doseGiven": "{{child}} was given {{medication}}",
+      "healthNote": "New health note about {{child}}",
+      "reportReady": "{{child}}’s report is ready"
+    }
+  }
+}
