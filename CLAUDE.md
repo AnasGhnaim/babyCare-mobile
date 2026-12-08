@@ -159,7 +159,7 @@ Email + password for everyone (web handoff §2, changed 2026-12-08). The phone i
 - **Child screen** `child/[id]`: header (photo, name, age, room, **allergy + medical banner**, feeding instructions); today summary strip (milk total ml, sleep total, diapers, meals); active medications due today with a "Give dose" button; today's timeline; **FAB "Log activity"** → bottom sheet with the 7 types.
 - **Log forms** `log/[type]`: one screen per type, big tap targets, chips instead of typing, time defaults to now with "earlier" quick picks (−5 / −15 / −30 min / custom), note optional. Sleep: "Start sleep" creates an open sleep; the child card then shows "Sleeping since 12:10" with a "Woke up" button.
 - **Attendance**: list grouped Not arrived / Present / Checked out; check-in in one tap; check-out opens a sheet to choose who collected (guardians by name + active pickups with relation); same-day undo with confirm.
-- **Settings**: profile name, email and phone, change password, language, switch role, logout.
+- **Settings**: **My profile** (read-only from `TeacherProfile`: name, birth date, degree, address, room; the admin edits it on the web; medical notes and the degree file are not shown), profile name, email and phone, change password, language, switch role, logout.
 
 ### Parent `(parent)` — tabs
 - **Home**: child switcher (avatars) if more than one child; presence card ("Arrived 8:05 · with Teacher Sara"); today summary (milk total, sleep total, last diaper, meals); **live timeline** with activity cards (type color, time, teacher name, details, recorded-late badge, photo thumbnails); date picker for past days.

@@ -21,3 +21,14 @@ export const teacherProfileSchema = z.object({
   roomId: z.string().nullable(),
 })
 export type TeacherProfile = z.infer<typeof teacherProfileSchema>
+
+/** The signed-in teacher's own profile, read-only (only the admin edits it, on the web). */
+export interface MyTeacherProfile {
+  firstName: string
+  lastName: string
+  birthDate: string
+  degree: string
+  address: string
+  /** Null when no room is set, or the room was deleted. */
+  roomName: string | null
+}

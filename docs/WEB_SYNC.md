@@ -26,6 +26,12 @@ The teacher and parent apps are painted in the nursery's `logoUrl`, `primaryColo
 
 Colors that are null or invalid fall back to BabyCare's, as on the web.
 
+## Teacher's own profile in mobile (2026-12-08)
+
+Teacher Settings shows "My profile", read-only, from their `TeacherProfile`: name, birth date, degree, address and room name. It's empty when there is no profile yet. Only the admin edits it, on the web.
+
+The API needs an endpoint for the signed-in teacher's own profile. It must **leave out `medicalNotes` and `degreeFile`**, which stay with the admin.
+
 ## For the API (from steps 2 and 3)
 
 The web doesn't need to change for these. The API must enforce them the way the mobile mocks do.

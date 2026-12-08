@@ -450,5 +450,16 @@
       "healthNote": "New health note about {{child}}",
       "reportReady": "{{child}}’s report is ready"
     }
+  },
+  "myProfile": {
+    "title": "My profile",
+    "name": "Name",
+    "birthDate": "Date of birth",
+    "degree": "Degree",
+    "address": "Lives in",
+    "room": "Room",
+    "noRoom": "No room yet",
+    "empty": "Your nursery hasn’t added your profile yet.",
+    "managedByNursery": "Your nursery keeps these details. Ask them to change anything."
   }
 }
