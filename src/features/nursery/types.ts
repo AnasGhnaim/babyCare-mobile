@@ -4,6 +4,9 @@ export const nurserySchema = z.object({
   id: z.string(),
   name: z.string(),
   logoUrl: z.string().nullable(),
+  /** Brand colors (#rrggbb) for the nursery's dashboard and app; BabyCare's by default. */
+  primaryColor: z.string(),
+  accentColor: z.string(),
   phone: z.string(),
   address: z.string(),
   city: z.string(),

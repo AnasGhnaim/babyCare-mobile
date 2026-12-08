@@ -1,12 +1,12 @@
-// Mobile-only demo data, applied on top of the web seed. Every change here is listed in docs/WEB_SYNC.md.
-// Logins (code 123456):
-//   79 000 0301  دانا عودة — teacher in n-1 (web seed u-teacher-1)
-//   79 000 0302  سلمى النابلسي — teacher in n-1 AND mother of جود (role picker)
-//   79 000 0401  رهام الخطيب — mother of ليان and آدم, rich day today
-//   79 000 0402  pending PARENT invitation (no account yet)
-//   79 000 0403  pending TEACHER invitation (no account yet)
-//   79 000 0404  father in suspended n-3
-//   79 000 0405  expired PARENT invitation
+// Mobile demo data on top of the web seed; the web copies it (same ids and times), without notifications.
+// Accounts (password babycare123, emails @babycare.test):
+//   teacher1  دانا عودة — teacher in n-1 (web seed u-teacher-1)
+//   teacher2  سلمى النابلسي — teacher in n-1 AND mother of جود (role picker)
+//   parent1   رهام الخطيب — mother of ليان and آدم, rich day today
+//   parent2   pending PARENT invitation (no account yet)
+//   teacher3  pending TEACHER invitation (no account yet)
+//   parent4   father in suspended n-3
+//   parent5   expired PARENT invitation
 import { addDays, addMinutes, subDays, subMinutes } from 'date-fns'
 import type { Activity } from '@/features/activities/types'
 import type { Attendance } from '@/features/attendance/types'
@@ -16,13 +16,15 @@ import type { MedicationAuth } from '@/features/medications/types'
 import type { AppNotification } from '@/features/notifications/types'
 import type { Report } from '@/features/reports/types'
 import { dayInZone, todayInZone } from '@/lib/format'
+import { testEmail } from './seed'
 import { seedChildren } from './seed-people'
 import { at, workingDays } from './seed-records'
 
 const now = new Date()
 const today = todayInZone()
-const user = (id: string, phone: string, name: string): User => ({
+const user = (id: string, email: string, phone: string, name: string): User => ({
   id,
+  email: testEmail(email),
   phone,
   name,
   locale: 'ar',
@@ -32,10 +34,10 @@ const monthsAgo = (months: number) => dayInZone(subDays(now, Math.round(months *
 
 // ── People ──────────────────────────────────────────────────────────────────
 export const mobileUsers: User[] = [
-  user('u-teacher-2', '+962790000302', 'سلمى النابلسي'),
-  user('u-parent-1', '+962790000401', 'رهام الخطيب'),
-  user('u-parent-1-b', '+962770000411', 'أحمد العمري'),
-  user('u-parent-4', '+962790000404', 'طارق الزعبي'),
+  user('u-teacher-2', 'teacher2', '+962790000302', 'سلمى النابلسي'),
+  user('u-parent-1', 'parent1', '+962790000401', 'رهام الخطيب'),
+  user('u-parent-1-b', 'parent1b', '+962770000411', 'أحمد العمري'),
+  user('u-parent-4', 'parent4', '+962790000404', 'طارق الزعبي'),
 ]
 
 export const mobileMembers: NurseryMember[] = [
@@ -49,6 +51,7 @@ export const mobileInvitations: Invitation[] = [
   {
     id: 'i-m-1',
     nurseryId: 'n-1',
+    email: testEmail('parent2'),
     phone: '+962790000402',
     role: 'PARENT',
     childId: 'c-2',
@@ -59,6 +62,7 @@ export const mobileInvitations: Invitation[] = [
   {
     id: 'i-m-2',
     nurseryId: 'n-1',
+    email: testEmail('teacher3'),
     phone: '+962790000403',
     role: 'TEACHER',
     expiresAt: addDays(now, 6).toISOString(),
@@ -68,6 +72,7 @@ export const mobileInvitations: Invitation[] = [
   {
     id: 'i-m-3',
     nurseryId: 'n-1',
+    email: testEmail('parent5'),
     phone: '+962790000405',
     role: 'PARENT',
     childId: 'c-3',

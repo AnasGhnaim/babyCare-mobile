@@ -1,21 +1,24 @@
-/** Error codes double as i18n keys under `errors.*`. Same list as web `src/lib/api-error.ts`, plus mobile codes. */
+/** Error codes double as i18n keys under `errors.*`. */
 export const API_ERROR_CODES = [
   'unknown',
   'network',
   'unauthorized',
   'notFound',
-  'notRegistered',
-  'invalidOtp',
+  'invalidCredentials',
+  'noInvitation',
+  'emailTaken',
+  'wrongPassword',
   'invitationExpired',
   'mobileOnly',
   'planInUse',
   'planLimitExceeded',
-  'phoneInUse',
+  'emailInUse',
   'alreadyMember',
   'alreadyInvited',
   'alreadyGuardian',
   'primaryGuardian',
   'cannotDeactivateAdmin',
+  'memberInactive',
   'staffLimitReached',
   'childLimitReached',
   'roomFull',
@@ -28,7 +31,7 @@ export const API_ERROR_CODES = [
   'pickupNotAuthorized',
   'childArchived',
   'childPresent',
-  // Mobile additions (listed in docs/WEB_SYNC.md).
+  // Thrown by the mobile app and the API; listed so both apps share one code list.
   'webOnly',
   'activityLocked',
   'medicationNotAuthorized',

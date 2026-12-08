@@ -23,17 +23,23 @@ This file tells the mobile app what the web already does, so both apps agree on 
 | `TEACHER` | **Mobile** | One nursery. |
 | `PARENT` (guardian) | **Mobile** | Their own children only. |
 
-- The web refuses teachers and parents at login with the error `mobileOnly` ("use the mobile app").
+- The web refuses teachers and parents at sign-in with the error `mobileOnly` ("use the mobile app").
 - The web has no screens for teachers or parents, and must not get any.
 
 ## 2. Login (shared by both apps)
 
-- The user enters a Jordanian mobile number, then a 6-digit one-time code sent by SMS.
-- **The mock code is `123456`** and always works.
-- Phone numbers are stored in E.164 format, for example `+962791234567`.
-  - Only Jordanian mobile numbers are valid. They start with 77, 78 or 79 and have 9 digits after `+962`.
-  - Accept any typed form: `079…`, `79…`, `00962…`, `+962…`, and Arabic-Indic digits.
-- Display numbers as `+962 79 123 4567`, always left-to-right, even in Arabic.
+- Everyone signs in with **email + password**. Phone + SMS code is gone (changed 2026-12-08; mobile must follow).
+- Emails are trimmed and stored lower-case; they are unique per user.
+- **Every mock account's password is `babycare123`.**
+- A wrong email and a wrong password give the same error, `invalidCredentials`, so the form doesn't reveal who has an account.
+- New passwords: at least 8 characters, with at least one letter and one number.
+- "Forgot password?" asks for an email and always reports success (the API will email a reset link).
+- A signed-in user can change their password (current password required; `wrongPassword` if it's wrong).
+- The phone number stays on the account as **contact information** only:
+  - stored in E.164 format, for example `+962791234567`;
+  - only Jordanian mobile numbers are valid. They start with 77, 78 or 79 and have 9 digits after `+962`;
+  - accept any typed form: `079…`, `79…`, `00962…`, `+962…`, and Arabic-Indic digits;
+  - display as `+962 79 123 4567`, always left-to-right, even in Arabic.
 - `User.locale` is `ar` or `en`.
 
 ## 3. How people join (invitations)
@@ -42,17 +48,21 @@ Nobody signs up on their own; every account starts from an invitation.
 
 | Invitation `role` | Who sends it | Where it is accepted |
 |---|---|---|
-| `ADMIN` | Super admin, when creating a nursery | Web: the owner logs in with the code and becomes the nursery admin |
-| `TEACHER` | Nursery admin, on the web Staff page | **Mobile**: logs in with the code and becomes a `NurseryMember` with role `TEACHER` |
-| `PARENT` (with `childId`) | Nursery admin, on the web child profile (Guardians tab) | **Mobile**: logs in with the code and becomes a `ChildGuardian` of that child |
+| `ADMIN` | Super admin, when creating a nursery | Web: the owner creates an account ("Create your account") and becomes the nursery admin |
+| `TEACHER` | Nursery admin, on the web Staff page ("Add teacher") | **Mobile**: creates an account. The `NurseryMember`, `TeacherProfile` and assignments already exist from "Add teacher"; the account is linked to that user |
+| `PARENT` (with `childId`) | Nursery admin, on the web child profile (Guardians tab) | **Mobile**: creates an account and becomes a `ChildGuardian` of that child |
 
 Invitation rules:
-- An invitation is sent to a phone number and **expires after 7 days**.
+- An invitation carries an **email** (the account's sign-in) and a **phone** (contact), and **expires after 7 days**.
+- Creating an account: the invited person enters the invited email, their name and a password. Errors:
+  - no pending invitation for that email: `noInvitation`;
+  - an account with that email already exists: `emailTaken` (they sign in instead; signing in accepts a pending invitation for their email);
+  - expired: `invitationExpired`.
+- The web's "Create your account" accepts only `ADMIN` invitations; teacher and parent invitations get `mobileOnly`.
 - It is "pending" while `acceptedAt` is null.
 - An invitation can be withdrawn before it is accepted, so mobile must reject an invitation that has been withdrawn or has expired (`invitationExpired`).
-- People invited by phone have no name at first, so mobile should ask for their name after they accept.
 - The web refuses to send:
-  - a second pending invitation to the same phone (`alreadyInvited`);
+  - a second pending invitation to the same email (`alreadyInvited`);
   - a teacher invitation to someone who is already a staff member (`alreadyMember`);
   - a parent invitation to someone who is already a guardian of that child (`alreadyGuardian`).
 
@@ -62,7 +72,7 @@ Invitation rules:
 - **Overview**: platform totals and revenue.
 - **Nurseries**:
   - list and search;
-  - a create wizard: nursery details → plan and subscription → owner's phone;
+  - a create wizard: nursery details → plan and subscription → owner's email and phone (`emailInUse` if that email already owns or is invited to a nursery);
   - a details page with tabs;
   - suspend and reactivate a nursery.
 - **Plans**: create, edit and delete. A plan that is in use can't be deleted.
@@ -78,7 +88,7 @@ Invitation rules:
 - **Children**:
   - list, add, edit, archive and restore;
   - a profile with tabs: Info, Medical, Guardians, Teachers, Pickups, Activities, Attendance, Reports.
-- **Staff**: invite teachers, deactivate and reactivate them. Staff count is limited by the plan.
+- **Staff**: add teachers with their profile (first and last name, date of birth, bachelor's degree, where they live, phone, medical notes, room) and the children they look after; deactivate and reactivate them. Staff count is limited by the plan.
 - **Rooms**: create, edit and delete. A room with children can't be deleted, and its capacity can't go below its current children.
 - **Attendance**:
   - check in, check out and undo for today;
@@ -98,28 +108,40 @@ Invitation rules:
 
 ```ts
 Plan            { id, name, priceMonthly, priceYearly, maxChildren, maxStaff }
-Nursery         { id, name, logoUrl, phone, address, city, timezone, status: 'ACTIVE'|'SUSPENDED', createdAt }
+Nursery         { id, name, logoUrl, primaryColor, accentColor, phone, address, city, timezone, status: 'ACTIVE'|'SUSPENDED', createdAt }
 Subscription    { id, nurseryId, planId, interval: 'MONTHLY'|'YEARLY', status: 'ACTIVE'|'GRACE'|'SUSPENDED', periodStart, periodEnd }
 Payment         { id, subscriptionId, nurseryId, amount, invoiceNo, paidAt, note }
-User            { id, phone, name, locale: 'ar'|'en', platformRole: 'NONE'|'SUPER_ADMIN' }
+User            { id, email, phone, name, locale: 'ar'|'en', platformRole: 'NONE'|'SUPER_ADMIN' }  // password: API-only hash
 NurseryMember   { id, nurseryId, userId, role: 'ADMIN'|'TEACHER', active }
-Invitation      { id, nurseryId, phone, role: 'ADMIN'|'TEACHER'|'PARENT', childId?, expiresAt, acceptedAt, invitedBy }
+TeacherProfile  { memberId, firstName, lastName, birthDate, degree, degreeFile, address, medicalNotes, roomId }  // teachers only; roomId null once the room is deleted
+Attachment      { name, size, type, url }  // degreeFile: PDF/JPG/PNG, at most 5 MB, optional
+Invitation      { id, nurseryId, email, phone, role: 'ADMIN'|'TEACHER'|'PARENT', childId?, expiresAt, acceptedAt, invitedBy }
 Room            { id, nurseryId, name, capacity }
 Child           { id, nurseryId, roomId, name, birthDate, photoUrl, allergies, medicalNotes, feedingInstructions, photoConsent, archivedAt }
 ChildGuardian   { childId, userId, relation, isPrimary }
 TeacherAssignment { childId, memberId, kind: 'PRIMARY'|'BACKUP' }
 AuthorizedPickup  { id, childId, name, relation, phone, removedAt }
-Attendance      { id, childId, checkInAt, checkInBy, checkOutAt, checkOutBy, pickupId }
-Activity        { id, childId, type, occurredAt, endedAt, recordedAt, recordedBy, consumedMl, payload: { note? } }
-MedicationAuth  { id, childId, medication, dosage, startDate, endDate, approvedBy, revokedAt }
+Attendance      { id, childId, checkInAt, checkInBy, checkOutAt, checkOutBy, pickupId, collectedByUserId }
+Activity        { id, childId, type, occurredAt, endedAt, recordedAt, recordedBy, consumedMl, payload, deletedAt }
+MedicationAuth  { id, childId, medication, dosage, startDate, endDate, approvedBy, revokedAt, note? }
 Report          { id, childId, period: 'DAILY'|'WEEKLY'|'MONTHLY', fromDate, toDate, pdfUrl }
 ```
 
 - Timestamps are ISO strings in UTC.
 - `birthDate`, `startDate`, `endDate`, `fromDate` and `toDate` are calendar dates (`yyyy-MM-dd`).
 - `Activity.type` is one of `FEEDING | SLEEP | DIAPER | MEAL | HEALTH | MEDICATION | PHOTO`.
-- `consumedMl` is used for feeding. `endedAt` is used for timed activities such as sleep.
-- `archivedAt` and `removedAt` were added to the original model. The API will need them too (see rules 6.3 and 6.4).
+- `consumedMl` is used for feeding. `endedAt` is used for timed activities such as sleep, and is `null` while the child is asleep.
+- `Activity.payload` is typed by `type` (every payload may also have a `note`):
+  - `FEEDING` `{ milkType: BREAST|FORMULA|MIXED, offeredMl }`
+  - `SLEEP` `{}`
+  - `DIAPER` `{ kind: WET|DIRTY|BOTH|DRY }`
+  - `MEAL` `{ mealType: BREAKFAST|SNACK|LUNCH|DINNER, items, amount: ALL|MOST|HALF|LITTLE|NONE }`
+  - `HEALTH` `{ temperatureC?, symptoms: string[] }`
+  - `MEDICATION` `{ medicationAuthId, doseGiven }`
+  - `PHOTO` `{ photoUrls: string[], caption? }`
+- `Activity.deletedAt` is a soft delete; deleted activities are hidden everywhere.
+- `Attendance` stores **either** `collectedByUserId` (a guardian) **or** `pickupId` (an authorized pickup), never both.
+- `archivedAt`, `removedAt`, `deletedAt`, `collectedByUserId` and `MedicationAuth.note` were added to the original model. The API needs them too.
 
 ## 6. Business rules (mobile must behave the same way)
 
@@ -132,8 +154,10 @@ Report          { id, childId, period: 'DAILY'|'WEEKLY'|'MONTHLY', fromDate, toD
 - A child has **at most one check-in per day**, and can't be checked in again after being checked out.
 - Check-in and check-out times are always "now". They can't be typed in or edited.
 - **At check-out, whoever records it must choose who collected the child**, and nothing is preselected. The choices are:
-  - "Guardian", stored as `pickupId: null`;
-  - one of the child's current `AuthorizedPickup` people, stored as their `pickupId`.
+  - each of the child's guardians **by name**, sent as `{ guardianUserId }` and stored as `collectedByUserId`;
+  - each of the child's current `AuthorizedPickup` people, sent as `{ pickupId }` and stored as `pickupId`.
+- A removed pickup, or a user who isn't one of the child's guardians, gets `pickupNotAuthorized`.
+- Older rows that recorded neither field show "Guardian".
 - A mistake can be undone **on the same day only**:
   - "Undo check-out" clears the check-out;
   - "Undo check-in" deletes the record.
@@ -178,6 +202,7 @@ Report          { id, childId, period: 'DAILY'|'WEEKLY'|'MONTHLY', fromDate, toD
 
 ### 6.6 Guardians and teachers
 - Each child has one **primary guardian**, who can't be removed (`primaryGuardian`).
+- A parent who accepts an invitation in mobile is saved with `relation: ''` and `isPrimary: false`. The web admin sets the relation afterwards on the Guardians tab.
 - Each child has **one PRIMARY teacher** and may have BACKUP teachers. Assigning a new primary replaces the old one.
 - When a teacher is deactivated, their assignments are removed.
 
@@ -228,11 +253,60 @@ The full list is in [src/lib/api-error.ts](src/lib/api-error.ts); its messages i
 
 ## 8. Not decided yet (decide with the owner, then keep both apps aligned)
 
-1. **Which children a teacher sees**: all children in the nursery, their room, or only children assigned to them through `TeacherAssignment`.
-2. **What each guardian sees and gets notified about**, and whether a non-primary guardian can approve medications.
-3. **Recording who collected the child**: when a guardian collects, attendance stores only "Guardian", not which guardian (`pickupId` is null). If you want the exact person, the model needs a new field, for example `collectedByUserId`, in both apps and the API.
-4. **Can teachers undo or check in children**, or only the admin? The web assumes teachers can do attendance (`checkInBy` can be any staff member).
-5. **Real-time updates** between the apps (polling or push). Not designed yet.
+Decided in the mobile app (see `babycare-mobile/docs/WEB_SYNC.md`):
+- Teachers see all active children of their nursery; "my children" means PRIMARY or BACKUP.
+- Any guardian may create or revoke a medication authorization; `approvedBy` records who did.
+- Who collected the child is recorded by name (`collectedByUserId`, see 6.2).
+- Teachers check children in and out, and can undo on the same day.
+
+Still open:
+1. **Real-time updates** between the apps (polling or push). Not designed yet.
+
+## Synced from mobile (2026-12)
+
+The web now follows the contract the mobile app changed:
+- **Error codes:** added `webOnly`, `activityLocked`, `medicationNotAuthorized`, `photoConsentMissing`, `childNotPresent` and `invalidDates`, with the same Arabic and English texts. The web doesn't throw most of them.
+- **Activities:** payloads are typed per activity type, and deleted activities (`deletedAt`) are hidden on the timeline and on Home. Each timeline row shows its type's details:
+  - feeding: milk type, amount, and "finished";
+  - sleep: duration, or "sleeping since";
+  - diaper: kind;
+  - meal: meal, items and amount;
+  - health: temperature and symptoms;
+  - medication: medication name and dose;
+  - photo: thumbnails and caption.
+- **Attendance:** check-out lists each guardian by name plus the authorized pickups and sends `{ guardianUserId }` or `{ pickupId }`. "Collected by" shows the person's name.
+- **Medications:** the guardian's `note` is shown under each authorization.
+- **Guardians:** the admin can set or edit a guardian's relationship.
+- **Demo data:** the web seed now includes mobile's demo nursery with the same IDs, so n-1 has 55 children. That covers:
+  - ليان, آدم and جود, with their parents, teachers and pickups;
+  - their attendance, activities, medications and reports;
+  - the accepted teacher invitation `i-2`.
+
+  Teacher and parent accounts are still refused on the web with `mobileOnly`.
+
+### Changed on the web (2026-12-08)
+
+- **Email + password sign-in** for everyone, replacing phone + SMS code (see section 2). Mobile must switch too.
+  - Error codes removed: `notRegistered`, `invalidOtp`, `phoneInUse`.
+  - Error codes added: `invalidCredentials`, `noInvitation`, `emailTaken`, `wrongPassword`, `emailInUse`.
+  - New screens: Create your account (`/signup`), Forgot password (`/forgot-password`), Change password (user menu).
+- **Invitations carry `email` and `phone`.** Duplicate checks (`alreadyInvited`, `alreadyMember`, `alreadyGuardian`, `emailInUse`) compare emails.
+- **View buttons**: every children-table row has "View" (opens the profile); every staff row has "View" (a dialog with email, phone, role, status and, for teachers, their profile and assigned children).
+- **Nurseries table "View" button** on every row (opens the nursery's details).
+- **Nursery branding** (super admin): a new "Branding" step in the create wizard (Details → Branding → Plan → Owner → Review) and a "Branding" card with "Edit branding" on the nursery's Overview tab.
+  - Optional logo (PNG, JPG or WebP, ≤ 2 MB) and two colors: main (`primaryColor`, must reach 4.5:1 contrast on white so links and buttons stay readable) and accent (`accentColor`). Both default to BabyCare's. A live preview shows them.
+  - The nursery admin's dashboard uses them: the sidebar shows the logo (or the first letter on the main color), and buttons, links, the active menu item and highlights take the nursery's colors. The platform keeps BabyCare's.
+  - Mocked uploads use blob URLs and reset on reload; the API needs a multipart upload for the logo.
+- **Add teacher** (`/dashboard/staff/new`) replaces "Invite teacher":
+  - a two-step form. Step 1 has the profile, an optional degree certificate (PDF, JPG or PNG, at most 5 MB: `validation.fileType`, `validation.fileTooLarge`), a sign-in email and a phone. Step 2 has a room, and the children of that room to assign as primary or backup;
+  - the teacher becomes a `NurseryMember` straight away, so they can be assigned and count as staff;
+  - someone without an account gets a user with no password and a `TEACHER` invitation; the staff list shows them as "Invited" until they create their account in the app;
+  - the teacher must be at least 18 (`validation.teacherAge`);
+  - errors: `alreadyMember`, `alreadyInvited`, `staffLimitReached`.
+- **Edit teacher** (`/dashboard/staff/:memberId/edit`, the "Edit" button on active teacher rows and in their details) uses the same two steps:
+  - the email can't change, because it is the sign-in;
+  - the checklist is the truth for the teacher's room: ticked children are assigned (new ones with the chosen kind), unticked ones unassigned, and assignments in other rooms are kept;
+  - deactivated teachers can't be edited (`memberInactive`).
 
 ## 9. Running the web app (for reference)
 
@@ -241,15 +315,17 @@ corepack pnpm install
 corepack pnpm dev        # http://localhost:5173
 ```
 
-Mock logins (code `123456`):
+Mock logins (password `babycare123`):
 
-| Phone | Account |
+| Email | Account |
 |---|---|
-| `79 000 0001` | Super admin |
-| `79 000 0101` | Nursery admin, full nursery with attendance and activity history |
-| `79 000 0102` | Nursery admin, nursery in grace period |
-| `79 000 0103` | Nursery admin, suspended nursery |
-| `79 000 0201` | Nursery admin, brand-new empty nursery |
+| `super@babycare.test` | Super admin |
+| `admin1@babycare.test` | Nursery admin, full nursery with attendance and activity history |
+| `admin2@babycare.test` | Nursery admin, nursery in grace period |
+| `admin3@babycare.test` | Nursery admin, suspended nursery |
+| `owner5@babycare.test` | Invited owner of a brand-new empty nursery: use "Create your account" with this email |
+
+Teachers and parents (`teacher1`, `teacher2`, `parent1`… `@babycare.test`) are refused on the web with `mobileOnly`.
 
 Code layout:
 - `src/features/<feature>/` holds `api.ts`, `hooks.ts`, `types.ts` (zod schemas), `components/` and `pages/`;

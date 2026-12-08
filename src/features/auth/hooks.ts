@@ -6,7 +6,7 @@ import type { Locale } from '@/lib/locale'
 import { create } from 'zustand'
 import * as api from './api'
 import { useSessionStore } from './store'
-import type { Me, MobileRole, VerifyOtpInput } from './types'
+import type { Me, MobileRole } from './types'
 
 export const meKey = ['me'] as const
 
@@ -15,39 +15,34 @@ export function useMe() {
   return useQuery({ queryKey: [...meKey, token], queryFn: api.getMe, enabled: !!token })
 }
 
-/** Why the user was sent back to the phone screen (shown there once). */
+/** Why the user was sent back to the sign-in screen (shown there once). */
 export const useSignOutReason = create<{ code: ApiErrorCode | null; set: (code: ApiErrorCode | null) => void }>()(
   (set) => ({ code: null, set: (code) => set({ code }) }),
 )
 
-/** Invitations the user chose to look at later in this session. */
-const useInvitationsSkipped = create<{ skipped: boolean; skip: () => void }>()((set) => ({
-  skipped: false,
-  skip: () => set({ skipped: true }),
-}))
-export const useSkipInvitations = () => useInvitationsSkipped((s) => s.skip)
-
-export function useRequestOtp() {
-  return useMutation({ mutationFn: api.requestOtp })
-}
-
-export function useVerifyOtp() {
+/** Stores the token returned by sign-in or sign-up. */
+function useStartSession() {
   const signIn = useSessionStore((s) => s.signIn)
-  return useMutation({
-    mutationFn: (input: VerifyOtpInput) => api.verifyOtp(input),
-    onSuccess: (token) => {
-      useSignOutReason.getState().set(null)
-      signIn(token)
-    },
-  })
+  return (token: string) => {
+    useSignOutReason.getState().set(null)
+    signIn(token)
+  }
 }
 
-export function useAcceptInvitation() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: api.acceptInvitation,
-    onSuccess: (me) => client.setQueryData([...meKey, useSessionStore.getState().token], me),
-  })
+export function useLogin() {
+  return useMutation({ mutationFn: api.login, onSuccess: useStartSession() })
+}
+
+export function useSignUp() {
+  return useMutation({ mutationFn: api.signUp, onSuccess: useStartSession() })
+}
+
+export function useRequestPasswordReset() {
+  return useMutation({ mutationFn: api.requestPasswordReset })
+}
+
+export function useChangePassword() {
+  return useMutation({ mutationFn: api.changePassword })
 }
 
 export function useUpdateProfile() {
@@ -76,21 +71,18 @@ export type Gate =
   | 'loading'
   | 'error'
   | 'signedOut'
-  | 'invitations'
-  | 'profile'
   | 'suspended'
   | 'chooseRole'
   | 'teacher'
   | 'parent'
 
-/** Errors that end the session and send the user back to the phone screen. */
-const SIGN_OUT_CODES: ApiErrorCode[] = ['unauthorized', 'webOnly', 'notRegistered', 'invitationExpired']
+/** Errors that end the session and send the user back to the sign-in screen. */
+const SIGN_OUT_CODES: ApiErrorCode[] = ['unauthorized', 'webOnly', 'noInvitation', 'invitationExpired']
 
 /** Single source of truth for which part of the app the user may see. */
 export function useAuthGate(): { gate: Gate; me: Me | undefined; role: MobileRole | null } {
   const token = useSessionStore((s) => s.token)
   const activeRole = useSessionStore((s) => s.activeRole)
-  const skipped = useInvitationsSkipped((s) => s.skipped)
   const signOut = useSignOut()
   const me = useMe()
 
@@ -107,8 +99,6 @@ export function useAuthGate(): { gate: Gate; me: Me | undefined; role: MobileRol
 
   const data = me.data
   const role = activeRole && data.roles.includes(activeRole) ? activeRole : data.roles.length === 1 ? data.roles[0]! : null
-  if (data.invitations.length && (!data.roles.length || !skipped)) return { gate: 'invitations', me: data, role }
-  if (!data.user?.name) return { gate: 'profile', me: data, role }
   if (data.suspended) return { gate: 'suspended', me: data, role }
   if (!role) return { gate: 'chooseRole', me: data, role }
   return { gate: role === 'TEACHER' ? 'teacher' : 'parent', me: data, role }

@@ -5,19 +5,20 @@ import { db } from './db'
 
 const TOKEN_PREFIX = 'mock.'
 
-/** What the real API derives from the auth token: the verified phone. */
-export const mockToken = (phone: string) => `${TOKEN_PREFIX}${phone}`
+/** What the real API derives from the auth token: the signed-in user. */
+export const mockToken = (userId: string) => TOKEN_PREFIX + userId
 
-export function currentPhone() {
+export function currentUserId() {
   const token = useSessionStore.getState().token
   if (!token?.startsWith(TOKEN_PREFIX)) throw new ApiError('unauthorized', 401)
   return token.slice(TOKEN_PREFIX.length)
 }
 
-export const findUserByPhone = (phone: string) => db.users.find((u) => u.phone === phone)
+/** Emails are stored lower-case. */
+export const findUserByEmail = (email: string) => db.users.find((u) => u.email === email)
 
 export function currentUser() {
-  const user = findUserByPhone(currentPhone())
+  const user = db.users.find((u) => u.id === currentUserId())
   if (!user) throw new ApiError('unauthorized', 401)
   return user
 }

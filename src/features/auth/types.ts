@@ -1,9 +1,12 @@
 import { z } from 'zod'
-import { JO_MOBILE, toE164 } from '@/lib/phone'
+import { JO_MOBILE } from '@/lib/phone'
 import { requiredText } from '@/lib/text-schema'
 
 export const userSchema = z.object({
   id: z.string(),
+  /** Sign-in identity, stored lower-case and unique. */
+  email: z.string(),
+  /** Contact number; not used to sign in. */
   phone: z.string(),
   name: z.string(),
   locale: z.enum(['ar', 'en']),
@@ -23,6 +26,8 @@ export type NurseryMember = z.infer<typeof nurseryMemberSchema>
 export const invitationSchema = z.object({
   id: z.string(),
   nurseryId: z.string(),
+  /** The invited person creates their account with this email. */
+  email: z.string(),
   phone: z.string(),
   role: z.enum(['ADMIN', 'TEACHER', 'PARENT']),
   childId: z.string().optional(),
@@ -35,36 +40,62 @@ export type Invitation = z.infer<typeof invitationSchema>
 /** Roles that can use the mobile app. */
 export type MobileRole = 'TEACHER' | 'PARENT'
 
-export interface InvitationItem extends Invitation {
-  nurseryName: string
-  childName: string | null
-}
-
-/** Who the signed-in phone is, and what it may do. */
+/** Who is signed in, and what they may do. */
 export interface Me {
-  phone: string
-  /** Null until the first invitation is accepted. */
-  user: User | null
+  user: User
   roles: MobileRole[]
-  /** Set when the phone is an active teacher. */
+  /** Set when the user is an active teacher. */
   teacher: { memberId: string; nurseryId: string; nurseryName: string; timezone: string } | null
-  /** Pending, unexpired TEACHER/PARENT invitations. */
-  invitations: InvitationItem[]
   /** Every nursery the user belongs to (as teacher or parent) is suspended. */
   suspended: boolean
 }
 
-// Messages are i18n keys.
+// Messages are i18n keys. Same schemas as web `src/features/auth/types.ts`.
 export const phoneSchema = z.string().regex(JO_MOBILE, 'validation.phone')
 
-/** Accepts 079…, 79…, 00962…, +962…, Arabic-Indic digits. */
-export const requestOtpSchema = z.object({ phone: z.string().transform(toE164).pipe(phoneSchema) })
-export type RequestOtpInput = z.input<typeof requestOtpSchema>
+export const emailSchema = z.string().trim().toLowerCase().max(254, 'validation.email').pipe(z.email('validation.email'))
 
-export const otpCodeSchema = z.object({ code: z.string().regex(/^\d{6}$/, 'validation.otp') })
+export const PASSWORD_MIN = 8
 
-export const verifyOtpSchema = z.object({ phone: phoneSchema, code: otpCodeSchema.shape.code })
-export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>
+/** For new passwords only; signing in accepts whatever the account has. */
+export const newPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN, 'validation.passwordShort')
+  .max(128, 'validation.passwordLong')
+  .regex(/\p{L}/u, 'validation.passwordWeak')
+  .regex(/\d/, 'validation.passwordWeak')
+
+const confirmed = <T extends { password: string; confirmPassword: string }>(values: T) =>
+  values.password === values.confirmPassword
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, 'validation.required'),
+})
+export type LoginInput = z.infer<typeof loginSchema>
+
+/** First sign-in of an invited person: the email must match a pending invitation. */
+export const signUpSchema = z
+  .object({
+    email: emailSchema,
+    name: requiredText(80),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(confirmed, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
+export type SignUpInput = z.infer<typeof signUpSchema>
+
+export const forgotPasswordSchema = z.object({ email: emailSchema })
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'validation.required'),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(confirmed, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
 
 export const profileSchema = z.object({ name: requiredText(80) })
 export type ProfileInput = z.infer<typeof profileSchema>

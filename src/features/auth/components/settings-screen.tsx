@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import Constants from 'expo-constants'
-import { Check, Languages, LogOut, Repeat, UserRound } from 'lucide-react-native'
+import { useRouter } from 'expo-router'
+import { Check, KeyRound, Languages, LogOut, Repeat, UserRound } from 'lucide-react-native'
 import { useState, type ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -27,6 +28,7 @@ import { FormAlert } from './form-alert'
 /** Profile, language, role switch and sign-out. Shared by the teacher and parent apps. */
 export function SettingsScreen({ children, back }: { children?: ReactNode; back?: boolean }) {
   const { t } = useTranslation()
+  const router = useRouter()
   const { me, role } = useAuthGate()
   const signOut = useSignOut()
   const setActiveRole = useSessionStore((s) => s.setActiveRole)
@@ -38,12 +40,26 @@ export function SettingsScreen({ children, back }: { children?: ReactNode; back?
       {back ? <ScreenHeader title={t('settings.title')} /> : <Text variant="title">{t('settings.title')}</Text>}
       {children}
       <Section icon={UserRound} title={t('settings.profile')}>
-        {me?.user && <ProfileForm name={me.user.name} />}
         {me && (
-          <LtrText variant="caption" tone="muted">
-            {formatPhone(me.phone)}
-          </LtrText>
+          <>
+            <ProfileForm name={me.user.name} />
+            <View className="gap-1">
+              <LtrText variant="caption" tone="muted">
+                {me.user.email}
+              </LtrText>
+              <LtrText variant="caption" tone="muted">
+                {formatPhone(me.user.phone)}
+              </LtrText>
+            </View>
+          </>
         )}
+        <Button
+          label={t('auth.changePassword')}
+          icon={KeyRound}
+          variant="outline"
+          size="md"
+          onPress={() => router.push('/change-password')}
+        />
       </Section>
       <Section icon={Languages} title={t('settings.language')}>
         <LanguagePicker />

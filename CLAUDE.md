@@ -15,7 +15,7 @@ Sibling repos:
 | `PARENT` (has `ChildGuardian` rows) | Their own children only. Follows the day, approves medications, reads reports. |
 
 - `SUPER_ADMIN` and nursery `ADMIN` accounts are refused at login with `webOnly` ("use the web dashboard").
-- One phone can be **both** a teacher and a parent (a teacher whose own child is enrolled). Then show a role picker after login and a "switch role" action in Settings.
+- One account can be **both** a teacher and a parent (a teacher whose own child is enrolled). Then show a role picker after login and a "switch role" action in Settings.
 
 ## Tech stack (do not swap without asking)
 - Expo (latest SDK) + **development build** (`expo-dev-client`) — not Expo Go (MMKV and push need native modules)
@@ -34,13 +34,13 @@ Sibling repos:
 ```
 app/                        # Expo Router routes only — thin, compose feature components
   _layout.tsx               # providers, fonts, i18n, auth gate
-  (auth)/                   # phone, otp, invitations, complete-profile, choose-role, suspended
+  (auth)/                   # index (sign in), sign-up, forgot-password, choose-role, suspended
   (teacher)/                # tabs: today, attendance, settings + child/[id] stack + log/[type]
   (parent)/                 # tabs: home (timeline), photos, medications, more + reports, notifications
 src/
   features/<feature>/       # api.ts, hooks.ts, types.ts (zod), components/
-    auth, invitations, children, attendance, activities, medications, reports, notifications, nursery
-  components/ui/            # Button, Card, Text, Input, Badge, Avatar, Sheet, Skeleton, EmptyState, ErrorState, ConfirmDialog, PhoneInput
+    auth, children, attendance, activities, medications, reports, notifications, nursery
+  components/ui/            # Button, Card, Text, Input, Badge, Avatar, Sheet, Skeleton, EmptyState, ErrorState, ConfirmDialog, PasswordInput
   lib/                      # http.ts (axios, EXPO_PUBLIC_API_URL), query-client.ts, i18n.ts, format.ts (dates/phone), rtl.ts, storage.ts
   mocks/                    # seed + in-memory db + delay helper (mirrors web mocks)
   locales/                  # ar.json, en.json
@@ -131,9 +131,13 @@ Use the exact entities in `docs/WEB_HANDOFF.md` §5. Timestamps are UTC ISO stri
 ## Screens
 
 ### Auth `(auth)`
-- **Phone** → **OTP** (mock `123456`, accept `079…/79…/00962…/+962…` and Arabic-Indic digits, only 77/78/79 numbers).
-- **Invitations**: after OTP, if the phone has pending TEACHER/PARENT invitations → show them (nursery name, role, child name for parents) → Accept.
-- **Complete profile**: ask name if empty.
+Email + password for everyone (web handoff §2, changed 2026-12-08). The phone is contact information only.
+- **Sign in** (`index`): email + password with a show/hide toggle. An unknown email and a wrong password both give `invalidCredentials`. Admins and the super admin get `webOnly`. **Signing in accepts every pending, unexpired TEACHER/PARENT invitation for that email**; there is no separate Accept step. Links to Create account and Forgot password.
+- **Create account** (`sign-up`): the invited email, name, and password + confirm (at least 8 characters, a letter and a number). Errors: `noInvitation`, `emailTaken`, `invitationExpired`; an ADMIN invitation gets `webOnly`.
+  - TEACHER: the web's "Add teacher" already created the user (without a password), the member, the profile and the assignments, so the account is linked to that user. Never create a second member.
+  - PARENT: creates the `ChildGuardian` (`relation: ''`, `isPrimary: false`).
+- **Forgot password**: asks for an email and always shows success.
+- **Change password** (`change-password` in both groups, opened from Settings): current, new and confirm; `wrongPassword` if the current one is wrong.
 - **Choose role** if the user is both teacher and parent.
 - **Suspended** full-screen state. **webOnly** error for admins.
 
@@ -142,27 +146,28 @@ Use the exact entities in `docs/WEB_HANDOFF.md` §5. Timestamps are UTC ISO stri
 - **Child screen** `child/[id]`: header (photo, name, age, room, **allergy + medical banner**, feeding instructions); today summary strip (milk total ml, sleep total, diapers, meals); active medications due today with a "Give dose" button; today's timeline; **FAB "Log activity"** → bottom sheet with the 7 types.
 - **Log forms** `log/[type]`: one screen per type, big tap targets, chips instead of typing, time defaults to now with "earlier" quick picks (−5 / −15 / −30 min / custom), note optional. Sleep: "Start sleep" creates an open sleep; the child card then shows "Sleeping since 12:10" with a "Woke up" button.
 - **Attendance**: list grouped Not arrived / Present / Checked out; check-in in one tap; check-out opens a sheet to choose who collected (guardians by name + active pickups with relation); same-day undo with confirm.
-- **Settings**: profile name, language, switch role, logout.
+- **Settings**: profile name, email and phone, change password, language, switch role, logout.
 
 ### Parent `(parent)` — tabs
 - **Home**: child switcher (avatars) if more than one child; presence card ("Arrived 8:05 · with Teacher Sara"); today summary (milk total, sleep total, last diaper, meals); **live timeline** with activity cards (type color, time, teacher name, details, recorded-late badge, photo thumbnails); date picker for past days.
 - **Photos**: grid by date, full-screen viewer, save to device.
 - **Medications**: list with status (Active/Upcoming/Ended/Revoked); **"New authorization"** form (medication, dosage, start/end dates, note) → creates `MedicationAuth` with `approvedBy` = me; revoke with confirm; doses given (MEDICATION activities) under each.
-- **More**: child profile (read-only info, allergies, room, teachers, authorized pickups), Reports (list, open PDF; "being prepared" when `pdfUrl` null), Notifications (in-app list), Settings (language, notification preferences per category, switch role, logout).
+- **More**: child profile (read-only info, allergies, room, teachers, authorized pickups), Reports (list, open PDF; "being prepared" when `pdfUrl` null), Notifications (in-app list), Settings (profile, change password, language, notification preferences per category, switch role, logout).
 
 ## Mock data
-Mirror the web seed (`babycare-web/src/mocks`) so IDs, nurseries, rooms and children match. Add mobile logins (code `123456`):
-| Phone | Account |
-|---|---|
-| `79 000 0301` | Teacher in the full nursery, with assigned children |
-| `79 000 0302` | Teacher in the full nursery who is **also a parent** (role picker) |
-| `79 000 0401` | Parent with **two** children, rich activity history today |
-| `79 000 0402` | Phone with a **pending PARENT invitation** (no account yet) |
-| `79 000 0403` | Phone with a **pending TEACHER invitation** |
-| `79 000 0404` | Parent in the **suspended** nursery |
-| `79 000 0405` | Phone with an **expired** invitation |
+Mirror the web seed (`babycare-web/src/mocks`) so IDs, nurseries, rooms and children match. The web seed is the reference, with the same IDs: `seed.ts`, `seed-people.ts` and `seed-staff.ts` are copies with only the import paths changed. Every account's password is **`babycare123`**, kept in the mock-only `db.credentials` map, never on `User`.
 
-Implemented in `src/mocks/seed-mobile.ts`. Names: 0301 دانا عودة · 0302 سلمى النابلسي (mother of جود) · 0401 رهام الخطيب (mother of ليان and آدم) · 0404 طارق الزعبي. Web admin phones (`79 000 0001`, `79 000 0101`, …) are refused with `webOnly`. The mock DB lives in memory, so it resets on every app restart, including the restart after a language change.
+| Email | Account |
+|---|---|
+| `teacher1@babycare.test` | دانا عودة, teacher in n-1 |
+| `teacher2@babycare.test` | سلمى النابلسي, teacher who is also the mother of جود (role picker) |
+| `parent1@babycare.test` | رهام الخطيب, mother of ليان and آدم, rich activity history today |
+| `parent2@babycare.test` | Pending PARENT invitation → Create account |
+| `teacher3@babycare.test` | Pending TEACHER invitation → Create account |
+| `parent4@babycare.test` | Parent in the suspended nursery |
+| `parent5@babycare.test` | Expired invitation → `invitationExpired` |
+
+Mobile-only data lives in `src/mocks/seed-mobile.ts`. Admin emails (`super@`, `admin1@`, …) are refused with `webOnly`. The mock DB lives in memory, so it resets on every app restart, including the restart after a language change.
 
 ## Running
 - `pnpm install` (`.npmrc` sets `node-linker=hoisted`, which React Native needs)
@@ -173,7 +178,7 @@ Implemented in `src/mocks/seed-mobile.ts`. Names: 0301 دانا عودة · 0302
 - Styling: NativeWind 4.2.7 + Tailwind 3 (stable line). Tokens are in `src/theme/colors.js`, shared by `tailwind.config.js` and `src/theme/tokens.ts`.
 
 ## Build order
-1. Scaffold, tokens, fonts, i18n + RTL reload, UI kit, mocks, auth + invitations + role routing
+1. Scaffold, tokens, fonts, i18n + RTL reload, UI kit, mocks, auth + role routing
 2. Teacher: Today, child screen, log forms (all 7 types), attendance
 3. Parent: Home timeline, photos, medications, more (profile, reports, notifications, settings)
 4. Polish: offline queue for teacher logs (persisted mutations + client-generated ids), haptics, empty states, RTL audit

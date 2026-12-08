@@ -1,1 +1,1 @@
-export { PhoneScreen as default } from '@/features/auth/components/phone-screen'
+export { SignInScreen as default } from '@/features/auth/components/sign-in-screen'
