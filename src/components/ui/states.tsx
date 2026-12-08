@@ -2,7 +2,7 @@ import { CloudOff, Inbox, type LucideIcon } from 'lucide-react-native'
 import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { errorCode } from '@/lib/api-error'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { Button } from './button'
 import { Text } from './text'
 
@@ -14,6 +14,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, body, icon: Icon = Inbox, action }: EmptyStateProps) {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   return (
     <View className="items-center gap-3 px-6 py-12">
@@ -35,6 +36,7 @@ export function EmptyState({ title, body, icon: Icon = Inbox, action }: EmptySta
 
 /** Shows the API error's message (errors.<code>) with a retry button. */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   return (
     <View className="items-center gap-3 px-6 py-12" accessibilityLiveRegion="polite">

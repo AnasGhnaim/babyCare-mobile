@@ -1,5 +1,6 @@
 import { randomUUID } from 'expo-crypto'
 import type { Locale } from '@/lib/locale'
+import { toBrand } from '@/features/nursery/types'
 import { ApiError } from '@/lib/api-error'
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
@@ -87,12 +88,13 @@ function buildMe(user: User): Me {
   return {
     user: { ...user },
     roles,
-    teacher: member
+    teacher: member && nursery
       ? {
           memberId: member.id,
           nurseryId: member.nurseryId,
-          nurseryName: nursery?.name ?? '',
-          timezone: nursery?.timezone ?? 'Asia/Amman',
+          nurseryName: nursery.name,
+          timezone: nursery.timezone,
+          brand: toBrand(nursery),
         }
       : null,
     suspended,

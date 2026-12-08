@@ -80,7 +80,7 @@ export function PhotoViewer({ photos, index, timeZone, onClose }: PhotoViewerPro
         )}
         {photo && (
           <View className="gap-1 px-5 pb-6">
-            {photo.caption && <Text className="text-[16px] text-primary-foreground">{photo.caption}</Text>}
+            {photo.caption && <Text className="text-[16px] text-white">{photo.caption}</Text>}
             <Text variant="caption" className="text-[#C9CFCD]">
               {formatDate(photo.occurredAt, locale, timeZone)} · {formatTime(photo.occurredAt, locale, timeZone)}
             </Text>

@@ -54,7 +54,7 @@ export function Toaster() {
           accessibilityRole="alert"
         >
           <Icon size={20} color={tone === 'success' ? '#9FD6BC' : '#F2A897'} />
-          <Text className="min-w-0 flex-1 text-[14px] text-primary-foreground">{message}</Text>
+          <Text className="min-w-0 flex-1 text-[14px] text-white">{message}</Text>
         </View>
       </Animated.View>
     </View>

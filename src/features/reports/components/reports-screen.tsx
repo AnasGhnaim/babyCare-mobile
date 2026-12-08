@@ -12,10 +12,11 @@ import { useSelectedChild } from '@/features/children/parent-hooks'
 import { notifyError } from '@/lib/feedback'
 import { formatDay } from '@/lib/format'
 import { useLocale } from '@/lib/use-locale'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { useReports } from '../hooks'
 
 export function ReportsScreen() {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const locale = useLocale()
   const { child } = useSelectedChild()

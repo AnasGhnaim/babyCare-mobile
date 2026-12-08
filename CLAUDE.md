@@ -83,6 +83,19 @@ Font: IBM Plex Sans Arabic (Regular 400, Medium 500, SemiBold 600). Rounded-2xl 
 | destructive | `#C8553D` |
 | info | `#4A7FA7` |
 
+### Nursery branding
+A nursery can set `logoUrl`, `primaryColor` and `accentColor` on the web. Like the web dashboard, the app is painted in them:
+- **Teachers** see their nursery's colors. **Parents** see the colors of the selected child's nursery. The `(auth)` screens always use BabyCare's colors.
+- `primary` (with `pressed`, `tint` and `foreground`) and `accent` (with `foreground`) are CSS variables. Their defaults are in `src/global.css`, and `tailwind.config.js` maps them to `rgb(var(--primary) / <alpha-value>)`.
+- `<BrandProvider>` (`src/theme/brand.tsx`) sets those variables with NativeWind `vars()` at the root of the `(teacher)` and `(parent)` layouts. The palette is built by `src/lib/brand.ts`, the same math as the web's `brand.ts`:
+  - pressed is about 22% darker and tint about 88% lighter than the primary;
+  - foreground is white or ink, whichever has more contrast;
+  - a missing or invalid color falls back to BabyCare's.
+- **Colors outside NativeWind** (lucide icon colors, the tab bar, refresh spinners, switches) come from `useBrandColors()`. Never take the brand colors from `theme/tokens`; use `theme/tokens` only for colors that never change, such as the auth screens, muted text and borders.
+- Text on a non-brand color (toasts, the red destructive button, the photo viewer) uses `text-white`, not `primary-foreground`.
+- The bottom sheet renders in a portal outside the provider, so `Sheet` passes the palette back in. RN `Modal` keeps React context and needs nothing extra.
+- `NurseryLogo` (`src/features/nursery/components`) shows the logo, or the first letter after "حضانة" on the primary color. It appears in the Today and Home headers.
+
 Activity colors + icons (shared with web):
 | Type | Color | Icon (lucide) |
 |---|---|---|

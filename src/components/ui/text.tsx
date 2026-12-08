@@ -14,7 +14,9 @@ const tones = {
   default: 'text-text',
   muted: 'text-muted',
   primary: 'text-primary',
+  /** On the primary color (white, or ink on a light nursery color). */
   inverse: 'text-primary-foreground',
+  white: 'text-white',
   destructive: 'text-destructive',
   success: 'text-success',
   warning: 'text-warning',

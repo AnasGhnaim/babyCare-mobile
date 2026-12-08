@@ -19,7 +19,7 @@ import type { Locale } from '@/lib/locale'
 import { formatPhone } from '@/lib/phone'
 import { changeLocale } from '@/lib/rtl'
 import { useLocale } from '@/lib/use-locale'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { useAuthGate, useSignOut, useUpdateLocale, useUpdateProfile } from '../hooks'
 import { useSessionStore } from '../store'
 import { profileSchema, type ProfileInput } from '../types'
@@ -97,6 +97,7 @@ export function SettingsScreen({ children, back }: { children?: ReactNode; back?
 }
 
 function Section({ icon: Icon, title, children }: { icon: typeof UserRound; title: string; children: ReactNode }) {
+  const colors = useBrandColors()
   return (
     <Card className="gap-4">
       <View className="flex-row items-center gap-2">
@@ -140,6 +141,7 @@ function ProfileForm({ name }: { name: string }) {
 }
 
 function LanguagePicker() {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const current = useLocale()
   const updateLocale = useUpdateLocale()

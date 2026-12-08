@@ -12,7 +12,7 @@ import { useTimezone } from '@/features/auth/hooks'
 import { ChildFilters } from '@/features/children/components/child-filters'
 import { filterChildren, useChildFilters, useTeacherChildren } from '@/features/children/hooks'
 import type { TeacherChildItem } from '@/features/children/types'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { useCheckIn, useUndoCheckIn, useUndoCheckOut } from '../hooks'
 import type { Presence } from '../types'
 import { AttendanceRow } from './attendance-row'
@@ -21,6 +21,7 @@ import { CheckOutSheet } from './check-out-sheet'
 const ORDER: Presence[] = ['NOT_ARRIVED', 'PRESENT', 'LEFT']
 
 export function AttendanceScreen() {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const timeZone = useTimezone()
   const children = useTeacherChildren()

@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { Pressable, View } from 'react-native'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { Text } from './text'
 
 interface StepperProps {
@@ -35,6 +35,7 @@ export function Stepper({ value, onChange, step, min, max, format, label, compac
 }
 
 function StepButton({ icon, disabled, onPress }: { icon: 'minus' | 'plus'; disabled: boolean; onPress: () => void }) {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const Icon = icon === 'minus' ? Minus : Plus
   return (

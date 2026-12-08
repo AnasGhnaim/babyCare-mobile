@@ -18,6 +18,14 @@ Mobile now follows the web's email + password contract (web README §2, §3). Wh
   - `invitationExpired` if its only invitation expired;
   - `noInvitation` otherwise.
 
+## Nursery branding in mobile (2026-12-08)
+
+The teacher and parent apps are painted in the nursery's `logoUrl`, `primaryColor` and `accentColor`, the same way the web dashboard is. Nothing changes on the web. The API needs to return the branding fields in two places:
+- for a teacher, with their nursery (mobile reads it from `Me.teacher.brand`);
+- for a parent, with each child's nursery (`ParentChildItem.brand`), because a parent's children can be in different nurseries.
+
+Colors that are null or invalid fall back to BabyCare's, as on the web.
+
 ## For the API (from steps 2 and 3)
 
 The web doesn't need to change for these. The API must enforce them the way the mobile mocks do.

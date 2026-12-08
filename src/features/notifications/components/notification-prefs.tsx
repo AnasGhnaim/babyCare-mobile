@@ -4,12 +4,13 @@ import { Switch, View } from 'react-native'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Text } from '@/components/ui/text'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { useMutedCategories, useSetCategoryMuted } from '../hooks'
 import { notificationCategorySchema } from '../types'
 
 /** Each guardian can mute categories; muted ones are not sent to them at all. */
 export function NotificationPrefs() {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const muted = useMutedCategories()
   const setMuted = useSetCategoryMuted()

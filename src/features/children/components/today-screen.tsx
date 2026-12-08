@@ -13,7 +13,8 @@ import { CheckOutSheet } from '@/features/attendance/components/check-out-sheet'
 import type { Presence } from '@/features/attendance/types'
 import { useAuthGate, useTimezone } from '@/features/auth/hooks'
 import { hourInZone } from '@/lib/format'
-import { colors } from '@/theme/tokens'
+import { NurseryLogo } from '@/features/nursery/components/nursery-logo'
+import { useBrandColors } from '@/theme/brand'
 import { filterChildren, useChildFilters, useTeacherChildren } from '../hooks'
 import type { TeacherChildItem } from '../types'
 import { ChildCard } from './child-card'
@@ -22,6 +23,7 @@ import { QuickActionsSheet } from './quick-actions-sheet'
 import { TodayCounters } from './today-counters'
 
 export function TodayScreen() {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const router = useRouter()
   const { me } = useAuthGate()
@@ -48,9 +50,14 @@ export function TodayScreen() {
 
   const header = (
     <View className="gap-4 pb-2">
-      <View className="gap-1 pt-2">
-        <Text tone="muted">{t(greeting, { name })}</Text>
-        <Text variant="display">{me?.teacher?.nurseryName}</Text>
+      <View className="flex-row items-center gap-3 pt-2">
+        {me?.teacher && <NurseryLogo brand={me.teacher.brand} size={52} />}
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text tone="muted">{t(greeting, { name })}</Text>
+          <Text variant="title" numberOfLines={2}>
+            {me?.teacher?.nurseryName}
+          </Text>
+        </View>
       </View>
       <TodayCounters counts={counts} />
       <ChildFilters />

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { JO_MOBILE } from '@/lib/phone'
 import { requiredText } from '@/lib/text-schema'
+import type { NurseryBrand } from '@/features/nursery/types'
 
 export const userSchema = z.object({
   id: z.string(),
@@ -45,7 +46,7 @@ export interface Me {
   user: User
   roles: MobileRole[]
   /** Set when the user is an active teacher. */
-  teacher: { memberId: string; nurseryId: string; nurseryName: string; timezone: string } | null
+  teacher: { memberId: string; nurseryId: string; nurseryName: string; timezone: string; brand: NurseryBrand } | null
   /** Every nursery the user belongs to (as teacher or parent) is suspended. */
   suspended: boolean
 }

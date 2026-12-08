@@ -1,6 +1,7 @@
 import type { ActivityView, DaySummary } from '@/features/activities/types'
 import type { AttendanceView, Presence } from '@/features/attendance/types'
 import type { MedicationAuth } from '@/features/medications/types'
+import type { NurseryBrand } from '@/features/nursery/types'
 import { z } from 'zod'
 
 export const childSchema = z.object({
@@ -92,6 +93,8 @@ export interface ParentChildItem {
   birthDate: string
   roomName: string
   nurseryName: string
+  /** The child's nursery logo and colors: the parent app is painted in them. */
+  brand: NurseryBrand
   /** The child's nursery clock: "today" and times follow it. */
   timezone: string
 }

@@ -1,4 +1,4 @@
-import type { Room } from '@/features/nursery/types'
+import { toBrand, type Room } from '@/features/nursery/types'
 import { presenceOf } from '@/features/attendance/types'
 import { todayInZone } from '@/lib/format'
 import { db } from '@/mocks/db'
@@ -76,21 +76,28 @@ export async function getTeacherChild(childId: string): Promise<TeacherChildDeta
 
 // ── Parent ──────────────────────────────────────────────────────────────────
 
-const nurseryName = (id: string) => db.nurseries.find((n) => n.id === id)?.name ?? ''
+const nurseryOf = (id: string) => db.nurseries.find((n) => n.id === id)
 
 /** The signed-in parent's children (archived ones are hidden). */
 export async function listMyChildren(): Promise<ParentChildItem[]> {
   await delay(250)
   const user = currentUser()
-  return guardianChildren(user.id).map((c) => ({
-    id: c.id,
-    name: c.name,
-    photoUrl: c.photoUrl,
-    birthDate: c.birthDate,
-    roomName: roomName(c.roomId),
-    nurseryName: nurseryName(c.nurseryId),
-    timezone: nurseryTimezone(c.nurseryId),
-  }))
+  return guardianChildren(user.id).flatMap((c) => {
+    const nursery = nurseryOf(c.nurseryId)
+    if (!nursery) return []
+    return [
+      {
+        id: c.id,
+        name: c.name,
+        photoUrl: c.photoUrl,
+        birthDate: c.birthDate,
+        roomName: roomName(c.roomId),
+        nurseryName: nursery.name,
+        brand: toBrand(nursery),
+        timezone: nursery.timezone,
+      },
+    ]
+  })
 }
 
 /** Attendance + timeline of one nursery day (default today). Read-only for parents. */
@@ -141,7 +148,7 @@ export async function getChildProfile(childId: string): Promise<ChildProfile> {
   return {
     child: { ...child },
     roomName: roomName(child.roomId),
-    nurseryName: nurseryName(child.nurseryId),
+    nurseryName: nurseryOf(child.nurseryId)?.name ?? '',
     teachers,
     guardians: db.guardians
       .filter((g) => g.childId === child.id)

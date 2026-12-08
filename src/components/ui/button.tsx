@@ -1,15 +1,16 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native'
 import { cn } from '@/lib/cn'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { Text } from './text'
 
+/** `icon` names a color of useBrandColors(), so icons follow the nursery. */
 const variants = {
-  primary: { box: 'bg-primary', pressed: 'bg-primary-pressed', text: 'inverse', icon: colors.primaryForeground },
-  secondary: { box: 'bg-primary-tint', pressed: 'bg-[#D5E6DF]', text: 'primary', icon: colors.primary },
-  outline: { box: 'bg-card border border-border', pressed: 'bg-background', text: 'default', icon: colors.text },
-  ghost: { box: 'bg-transparent', pressed: 'bg-primary-tint', text: 'primary', icon: colors.primary },
-  destructive: { box: 'bg-destructive', pressed: 'bg-[#A9442F]', text: 'inverse', icon: colors.primaryForeground },
+  primary: { box: 'bg-primary', pressed: 'bg-primary-pressed', text: 'inverse', icon: 'primaryForeground' },
+  secondary: { box: 'bg-primary-tint', pressed: 'bg-primary/20', text: 'primary', icon: 'primary' },
+  outline: { box: 'bg-card border border-border', pressed: 'bg-background', text: 'default', icon: 'text' },
+  ghost: { box: 'bg-transparent', pressed: 'bg-primary-tint', text: 'primary', icon: 'primary' },
+  destructive: { box: 'bg-destructive', pressed: 'bg-[#A9442F]', text: 'white', icon: '#FFFFFF' },
 } as const
 
 const sizes = {
@@ -41,6 +42,8 @@ export function Button({
   ...props
 }: ButtonProps) {
   const style = variants[variant]
+  const colors = useBrandColors()
+  const iconColor = style.icon.startsWith('#') ? style.icon : colors[style.icon as keyof typeof colors]
   const inactive = disabled || loading
   return (
     <Pressable
@@ -61,10 +64,10 @@ export function Button({
           )}
         >
           {loading ? (
-            <ActivityIndicator color={style.icon} />
+            <ActivityIndicator color={iconColor} />
           ) : (
             <>
-              {Icon && <Icon size={20} color={style.icon} />}
+              {Icon && <Icon size={20} color={iconColor} />}
               <Text variant="label" tone={style.text} className="text-center text-[15px]">
                 {label}
               </Text>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { cn } from '@/lib/cn'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 
 interface ScreenProps {
   children: ReactNode
@@ -16,6 +16,7 @@ interface ScreenProps {
 }
 
 export function Screen({ children, footer, scroll = true, refreshing, onRefresh, edges = ['top'], className }: ScreenProps) {
+  const colors = useBrandColors()
   const body = scroll ? (
     <ScrollView
       contentContainerClassName={cn('grow gap-4 px-5 pb-8 pt-4', className)}

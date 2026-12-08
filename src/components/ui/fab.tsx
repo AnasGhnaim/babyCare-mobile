@@ -1,11 +1,12 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { Text } from './text'
 
 /** Primary action at the bottom end of the screen, within thumb reach. */
 export function Fab({ label, icon: Icon, onPress }: { label: string; icon: LucideIcon; onPress: () => void }) {
+  const colors = useBrandColors()
   const insets = useSafeAreaInsets()
   return (
     <View pointerEvents="box-none" className="absolute end-5" style={{ bottom: insets.bottom + 20 }}>

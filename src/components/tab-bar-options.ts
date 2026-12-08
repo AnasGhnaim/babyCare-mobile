@@ -1,12 +1,13 @@
 import type { Tabs } from 'expo-router'
 import type { ComponentProps } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 
 type TabOptions = Exclude<ComponentProps<typeof Tabs>['screenOptions'], ((...args: never[]) => unknown) | undefined>
 
 /** Shared look for the teacher and parent tab bars. Tall enough for Arabic labels, above the home indicator. */
 export function useTabBarOptions(): TabOptions {
+  const colors = useBrandColors()
   const insets = useSafeAreaInsets()
   return {
     headerShown: false,

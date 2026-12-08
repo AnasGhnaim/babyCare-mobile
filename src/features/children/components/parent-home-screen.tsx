@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/text'
 import { ActivityCard } from '@/features/activities/components/activity-card'
 import { SummaryStrip } from '@/features/activities/components/summary-strip'
 import { useAuthGate } from '@/features/auth/hooks'
+import { NurseryLogo } from '@/features/nursery/components/nursery-logo'
 import { hourInZone, todayInZone } from '@/lib/format'
 import { useChildDay, useSelectedChild } from '../parent-hooks'
 import { ChildSwitcher } from './child-switcher'
@@ -60,9 +61,12 @@ export function ParentHomeScreen() {
         void query.refetch()
       }}
     >
-      <View className="gap-1 pt-2">
-        <Text tone="muted">{t(greeting, { name: firstName(me?.user?.name ?? '') })}</Text>
-        <Text variant="display">{t('home.title', { name: firstName(child.name) })}</Text>
+      <View className="flex-row items-center gap-3 pt-2">
+        <View className="min-w-0 flex-1 gap-1">
+          <Text tone="muted">{t(greeting, { name: firstName(me?.user?.name ?? '') })}</Text>
+          <Text variant="display">{t('home.title', { name: firstName(child.name) })}</Text>
+        </View>
+        <NurseryLogo brand={child.brand} />
       </View>
       <ChildSwitcher
         list={list}

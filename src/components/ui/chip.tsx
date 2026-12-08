@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import { cn } from '@/lib/cn'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { Text } from './text'
 
 interface ChipProps {
@@ -15,6 +15,7 @@ interface ChipProps {
 }
 
 export function Chip({ label, selected, onPress, icon: Icon, size = 'md', className }: ChipProps) {
+  const colors = useBrandColors()
   return (
     <Pressable
       onPress={onPress}

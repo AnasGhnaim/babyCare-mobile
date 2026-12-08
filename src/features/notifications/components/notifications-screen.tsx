@@ -14,7 +14,7 @@ import { Text } from '@/components/ui/text'
 import { useSessionStore } from '@/features/auth/store'
 import { cn } from '@/lib/cn'
 import { useLocale } from '@/lib/use-locale'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { useMarkAllRead, useNotifications } from '../hooks'
 import type { NotificationCategory } from '../types'
 
@@ -35,6 +35,7 @@ const targets: Record<NotificationCategory, '/home' | '/photos' | '/medications'
 }
 
 export function NotificationsScreen() {
+  const colors = useBrandColors()
   const { t } = useTranslation()
   const locale = useLocale()
   const router = useRouter()

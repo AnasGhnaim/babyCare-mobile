@@ -18,3 +18,13 @@ export type Nursery = z.infer<typeof nurserySchema>
 
 export const roomSchema = z.object({ id: z.string(), nurseryId: z.string(), name: z.string(), capacity: z.number() })
 export type Room = z.infer<typeof roomSchema>
+
+/** What the apps need to paint a nursery's screens: its name, logo and colors. */
+export type NurseryBrand = Pick<Nursery, 'name' | 'logoUrl' | 'primaryColor' | 'accentColor'>
+
+export const toBrand = ({ name, logoUrl, primaryColor, accentColor }: NurseryBrand): NurseryBrand => ({
+  name,
+  logoUrl,
+  primaryColor,
+  accentColor,
+})

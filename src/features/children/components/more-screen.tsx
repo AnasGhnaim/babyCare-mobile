@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/text'
 import { useUnreadCount } from '@/features/notifications/hooks'
 import { formatAge } from '@/lib/format'
 import { flipStyle } from '@/lib/rtl'
-import { colors } from '@/theme/tokens'
+import { useBrandColors } from '@/theme/brand'
 import { useSelectedChild } from '../parent-hooks'
 import { ChildSwitcher } from './child-switcher'
 
@@ -47,6 +47,7 @@ export function MoreScreen() {
 }
 
 function Row({ icon: Icon, label, href, badge }: { icon: LucideIcon; label: string; href: Href; badge?: number }) {
+  const colors = useBrandColors()
   const router = useRouter()
   return (
     <PressableCard onPress={() => router.push(href)} className="flex-row items-center gap-3" accessibilityLabel={label}>

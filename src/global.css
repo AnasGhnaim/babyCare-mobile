@@ -1,3 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* BabyCare's brand colors as RGB channels. A nursery's colors override them (src/theme/brand.tsx). */
+:root {
+  --primary: 47 107 94;
+  --primary-pressed: 36 83 73;
+  --primary-tint: 230 240 236;
+  --primary-foreground: 255 255 255;
+  --accent: 201 166 107;
+  --accent-foreground: 31 42 46;
+}
