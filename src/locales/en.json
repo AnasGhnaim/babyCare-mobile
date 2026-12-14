@@ -19,7 +19,8 @@
     "comingSoon": "Coming soon",
     "comingSoonBody": "This screen arrives in the next step.",
     "decrease": "Decrease",
-    "increase": "Increase"
+    "increase": "Increase",
+    "loadMore": "Load more"
   },
   "states": {
     "emptyTitle": "Nothing here yet",
