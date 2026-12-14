@@ -11,6 +11,7 @@ import { ScreenHeader } from '@/components/ui/screen-header'
 import { Screen } from '@/components/ui/screen'
 import { Stepper } from '@/components/ui/stepper'
 import { Text } from '@/components/ui/text'
+import { useApiFieldErrors } from '@/features/auth/form-error'
 import { useSelectedChild } from '@/features/children/parent-hooks'
 import { formatDay, todayInZone } from '@/lib/format'
 import { useLocale } from '@/lib/use-locale'
@@ -36,6 +37,7 @@ export function NewMedicationScreen() {
     resolver: zodResolver(medicationInputSchema),
     defaultValues: { childId: child?.id ?? '', medication: '', dosage: '', startDate: today, endDate: today, note: '' },
   })
+  useApiFieldErrors(form, create.error)
   const startDate = useWatch({ control: form.control, name: 'startDate' })
   const endDate = useWatch({ control: form.control, name: 'endDate' })
   const days = differenceInCalendarDays(fromDay(endDate), fromDay(startDate)) + 1

@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn'
 import { useLocale } from '@/lib/use-locale'
 import { useBrandColors } from '@/theme/brand'
 import { useMarkAllRead, useNotifications } from '../hooks'
+import { notificationRoutes } from '../routes'
 import type { NotificationCategory } from '../types'
 
 const icons: Record<NotificationCategory, LucideIcon> = {
@@ -26,14 +27,6 @@ const icons: Record<NotificationCategory, LucideIcon> = {
   REPORTS: FileText,
 }
 
-const targets: Record<NotificationCategory, '/home' | '/photos' | '/medications' | '/reports'> = {
-  ATTENDANCE: '/home',
-  ACTIVITIES: '/home',
-  PHOTOS: '/photos',
-  MEDICATIONS: '/medications',
-  REPORTS: '/reports',
-}
-
 export function NotificationsScreen() {
   const colors = useBrandColors()
   const { t } = useTranslation()
@@ -42,10 +35,11 @@ export function NotificationsScreen() {
   const query = useNotifications()
   const markAll = useMarkAllRead()
   const setSelectedChild = useSessionStore((s) => s.setSelectedChild)
-  const unread = query.data?.some((n) => !n.readAt)
+  const items = query.data?.pages.flatMap((page) => page.items) ?? []
+  const unread = items.some((n) => !n.readAt)
 
   return (
-    <Screen refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
+    <Screen refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()}>
       <ScreenHeader
         title={t('more.notifications')}
         action={unread ? <Button label={t('notifications.markAllRead')} variant="ghost" size="sm" onPress={() => markAll.mutate()} /> : undefined}
@@ -54,17 +48,18 @@ export function NotificationsScreen() {
         <SkeletonList />
       ) : query.error ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      ) : !query.data?.length ? (
+      ) : items.length === 0 ? (
         <EmptyState icon={Bell} title={t('notifications.empty')} />
       ) : (
-        query.data.map((n) => {
+        <>
+        {items.map((n) => {
           const Icon = icons[n.category]
           return (
             <PressableCard
               key={n.id}
               onPress={() => {
                 if (n.childId) setSelectedChild(n.childId)
-                router.navigate(targets[n.category])
+                router.navigate(notificationRoutes[n.category])
               }}
               className={cn('flex-row items-start gap-3', !n.readAt && 'border-primary/40 bg-primary-tint/40')}
             >
@@ -80,7 +75,17 @@ export function NotificationsScreen() {
               {!n.readAt && <View className="mt-2 h-2.5 w-2.5 rounded-full bg-primary" accessibilityLabel={t('notifications.unread')} />}
             </PressableCard>
           )
-        })
+        })}
+        {query.hasNextPage ? (
+          <Button
+            label={t('common.loadMore')}
+            variant="ghost"
+            size="sm"
+            loading={query.isFetchingNextPage}
+            onPress={() => void query.fetchNextPage()}
+          />
+        ) : null}
+        </>
       )}
     </Screen>
   )

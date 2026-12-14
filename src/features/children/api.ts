@@ -1,3 +1,10 @@
+import type { ChildDayDto, ChildDayDtoActivitiesItem, ChildDayDtoOpenSleep } from '@/api/generated/model'
+import {
+  parentViewsControllerDay,
+  parentViewsControllerListChildren,
+  parentViewsControllerPhotos,
+  parentViewsControllerProfile,
+} from '@/api/generated/parent/parent'
 import {
   teacherViewsControllerGetChild,
   teacherViewsControllerListChildren,
@@ -5,22 +12,8 @@ import {
 } from '@/api/generated/teacher/teacher'
 import { toActivityView } from '@/features/activities/map'
 import { withPendingDetail, withPendingItem } from '@/features/activities/queue'
-import { presenceOf } from '@/features/attendance/types'
+import type { ActivityView } from '@/features/activities/types'
 import type { Room } from '@/features/nursery/types'
-import { toBrand } from '@/features/nursery/types'
-import { todayInZone } from '@/lib/format'
-import { db } from '@/mocks/db'
-import { delay } from '@/mocks/delay'
-import {
-  activitiesOn,
-  attendanceOn,
-  nurseryTimezone,
-  roomName,
-  summarizeDay,
-  toAttendanceView,
-  userName,
-} from '@/mocks/joins'
-import { currentUser, guardianChildren, hasMockUser, requireGuardianOf } from '@/mocks/session'
 import type { ChildDay, ChildProfile, ParentChildItem, PhotoItem, TeacherChildDetail, TeacherChildItem } from './types'
 
 /** All active (not archived) children of the teacher's nursery, with today's state. */
@@ -48,92 +41,55 @@ export async function getTeacherChild(childId: string): Promise<TeacherChildDeta
   })
 }
 
-// ── Parent (still the in-memory mock; the parent migration owns these) ──
+/** Photos page through `before`. The API default is 50; 30 keeps "load more" within a thumb scroll. */
+const PHOTO_PAGE = '30'
 
-const nurseryOf = (id: string) => db.nurseries.find((n) => n.id === id)
+/** Unsigned photo files stay null. Drop them so the gallery only receives real URLs. */
+function signedPhotoUrls(urls: readonly (string | null)[]): string[] {
+  return urls.filter((url): url is string => !!url)
+}
+
+function toActivity(activity: ChildDayDtoActivitiesItem | NonNullable<ChildDayDtoOpenSleep>): ActivityView {
+  if (activity.type !== 'PHOTO') return activity
+  return { ...activity, payload: { ...activity.payload, photoUrls: signedPhotoUrls(activity.payload.photoUrls) } }
+}
+
+function toChildDay(dto: ChildDayDto): ChildDay {
+  return {
+    day: dto.day,
+    isToday: dto.isToday,
+    presence: dto.presence,
+    attendance: dto.attendance,
+    activities: dto.activities.map(toActivity),
+    summary: dto.summary,
+    openSleep: dto.openSleep ? toActivity(dto.openSleep) : null,
+  }
+}
 
 /** The signed-in parent's children (archived ones are hidden). */
 export async function listMyChildren(): Promise<ParentChildItem[]> {
-  if (!hasMockUser()) return []
-  await delay(250)
-  const user = currentUser()
-  return guardianChildren(user.id).flatMap((c) => {
-    const nursery = nurseryOf(c.nurseryId)
-    if (!nursery) return []
-    return [
-      {
-        id: c.id,
-        name: c.name,
-        photoUrl: c.photoUrl,
-        birthDate: c.birthDate,
-        roomName: roomName(c.roomId),
-        nurseryName: nursery.name,
-        brand: toBrand(nursery),
-        timezone: nursery.timezone,
-      },
-    ]
-  })
+  return parentViewsControllerListChildren()
 }
 
 /** Attendance + timeline of one nursery day (default today). Read-only for parents. */
 export async function getChildDay(childId: string, day?: string): Promise<ChildDay> {
-  await delay(300)
-  const { user, child } = requireGuardianOf(childId)
-  const timeZone = nurseryTimezone(child.nurseryId)
-  const today = todayInZone(timeZone)
-  const date = day && day <= today ? day : today
-  const attendance = attendanceOn(child.id, date, timeZone)
-  const activities = activitiesOn(child.id, date, timeZone, user.id).map((a) => ({ ...a, editable: false }))
-  return {
-    day: date,
-    isToday: date === today,
-    presence: presenceOf(attendance),
-    attendance: attendance ? toAttendanceView(attendance) : null,
-    activities,
-    summary: summarizeDay(activities),
-    openSleep: date === today ? (activities.findLast((a) => a.type === 'SLEEP' && !a.endedAt) ?? null) : null,
-  }
+  return toChildDay(await parentViewsControllerDay(childId, day ? { date: day } : undefined))
 }
 
-/** Every photo of the child, newest first. */
-export async function listChildPhotos(childId: string): Promise<PhotoItem[]> {
-  if (!hasMockUser()) return []
-  await delay(300)
-  const { child } = requireGuardianOf(childId)
-  return db.activities
-    .filter((a) => a.childId === child.id && a.type === 'PHOTO' && !a.deletedAt)
-    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
-    .flatMap((a) =>
-      a.type === 'PHOTO'
-        ? a.payload.photoUrls.map((url) => ({
-            url,
-            activityId: a.id,
-            occurredAt: a.occurredAt,
-            caption: a.payload.caption ?? null,
-          }))
-        : [],
-    )
+/** One page of photos, newest first. `before` is the previous page's `nextCursor`. */
+export async function listChildPhotos(
+  childId: string,
+  before?: string,
+): Promise<{ items: PhotoItem[]; nextCursor: string | null }> {
+  const page = await parentViewsControllerPhotos(childId, { limit: PHOTO_PAGE, ...(before ? { before } : {}) })
+  return {
+    nextCursor: page.nextCursor,
+    items: page.items.flatMap((item) =>
+      item.url ? [{ url: item.url, activityId: item.activityId, occurredAt: item.occurredAt, caption: item.caption }] : [],
+    ),
+  }
 }
 
 export async function getChildProfile(childId: string): Promise<ChildProfile> {
-  await delay(250)
-  const { child } = requireGuardianOf(childId)
-  const teachers = db.assignments
-    .filter((a) => a.childId === child.id)
-    .sort((a, b) => Number(b.kind === 'PRIMARY') - Number(a.kind === 'PRIMARY'))
-    .map((a) => {
-      const member = db.members.find((m) => m.id === a.memberId && m.active)
-      return member ? { name: userName(member.userId), kind: a.kind } : null
-    })
-    .filter((t) => t !== null)
-  return {
-    child: { ...child },
-    roomName: roomName(child.roomId),
-    nurseryName: nurseryOf(child.nurseryId)?.name ?? '',
-    teachers,
-    guardians: db.guardians
-      .filter((g) => g.childId === child.id)
-      .map((g) => ({ userId: g.userId, name: userName(g.userId), relation: g.relation, isPrimary: g.isPrimary })),
-    pickups: db.pickups.filter((p) => p.childId === child.id && !p.removedAt).map((p) => ({ ...p })),
-  }
+  return parentViewsControllerProfile(childId)
 }

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useSessionStore } from '@/features/auth/store'
 import * as api from './api'
@@ -6,7 +6,7 @@ import * as api from './api'
 /** Every parent query lives under this key. */
 export const parentKey = ['parent'] as const
 
-/** Live timeline in the mock phase: poll every 30 s (later: push + Socket.IO). */
+/** Today's timeline stays fresh while the parent is looking at it. */
 const LIVE_INTERVAL = 30_000
 
 export function useMyChildren() {
@@ -38,9 +38,11 @@ export function useChildDay(childId: string | undefined, day: string | null) {
 }
 
 export function useChildPhotos(childId: string | undefined) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: [...parentKey, 'photos', childId],
-    queryFn: () => api.listChildPhotos(childId!),
+    queryFn: ({ pageParam }) => api.listChildPhotos(childId!, pageParam),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: !!childId,
   })
 }

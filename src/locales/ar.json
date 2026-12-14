@@ -19,7 +19,8 @@
     "comingSoon": "قريبًا",
     "comingSoonBody": "تعمل على هذه الشاشة في المرحلة القادمة.",
     "decrease": "إنقاص",
-    "increase": "زيادة"
+    "increase": "زيادة",
+    "loadMore": "عرض المزيد"
   },
   "states": {
     "emptyTitle": "لا يوجد شيء هنا بعد",
