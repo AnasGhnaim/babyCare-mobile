@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const notificationCategorySchema = z.enum(['ATTENDANCE', 'ACTIVITIES', 'PHOTOS', 'MEDICATIONS', 'REPORTS'])
 export type NotificationCategory = z.infer<typeof notificationCategorySchema>
 
-/** In-app notification (mobile only for now; push comes with the real API). */
+/** In-app notification. A push for the same event carries `childId` and `category`. */
 export const notificationSchema = z.object({
   id: z.string(),
   userId: z.string(),
