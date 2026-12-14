@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ErrorState } from '@/components/ui/states'
 import { Toaster } from '@/components/ui/toast'
+import { useActivityQueue } from '@/features/activities/hooks'
 import { useAuthGate, useMe } from '@/features/auth/hooks'
 import { PushRuntime } from '@/features/notifications/push-runtime'
 import { initialLocale } from '@/lib/i18n' // also initializes i18next
@@ -56,8 +57,14 @@ export default function RootLayout() {
   )
 }
 
+/** Keeps the teacher offline queue flushing after the teacher screens unmount. */
+function ActivityQueueRuntime() {
+  useActivityQueue()
+  return null
+}
+
 function RootNavigator() {
-  const { gate } = useAuthGate()
+  const { gate, me: account } = useAuthGate()
   const me = useMe()
 
   useEffect(() => {
@@ -67,6 +74,7 @@ function RootNavigator() {
   return (
     <>
       <PushRuntime />
+      {account?.roles.includes('TEACHER') && gate !== 'suspended' ? <ActivityQueueRuntime /> : null}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={gate !== 'teacher' && gate !== 'parent'}>
           <Stack.Screen name="(auth)" />

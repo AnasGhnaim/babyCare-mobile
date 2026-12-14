@@ -32,7 +32,7 @@ export const useEndSleep = () => useActivityMutation((id: string) => api.endSlee
 
 export const useDeleteActivity = () => useActivityMutation((id: string) => api.deleteActivity(id), 'log.deleted')
 
-/** Uploads queued activities when the teacher app is open, including after the network returns. */
+/** Uploads queued activities while a teacher is signed in, including after a switch to the parent app. */
 export function useActivityQueue() {
   const client = useQueryClient()
   useEffect(() => {
