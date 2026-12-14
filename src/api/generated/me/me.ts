@@ -7,6 +7,12 @@
  */
 import type {
   MeDto,
+  NotificationPageDto,
+  NotificationsControllerListParams,
+  NotificationsControllerMutes200Item,
+  NotificationsControllerSetMuted200Item,
+  RegisterDeviceDto,
+  SetMutedDto,
   UpdateLocaleDto,
   UpdateProfileDto,
   UserDto,
@@ -47,6 +53,66 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const notificationsControllerList = (
+    params?: NotificationsControllerListParams,
+ options?: SecondParameter<typeof apiRequest<NotificationPageDto>>,) => {
+      return apiRequest<NotificationPageDto>(
+      {url: `/api/v1/me/notifications`, method: 'GET',
+        params
+    },
+      options);
+    }
+  export const notificationsControllerReadAll = (
+
+ options?: SecondParameter<typeof apiRequest<void>>,) => {
+      return apiRequest<void>(
+      {url: `/api/v1/me/notifications/read-all`, method: 'POST'
+    },
+      options);
+    }
+  export const notificationsControllerMutes = (
+
+ options?: SecondParameter<typeof apiRequest<NotificationsControllerMutes200Item[]>>,) => {
+      return apiRequest<NotificationsControllerMutes200Item[]>(
+      {url: `/api/v1/me/notification-mutes`, method: 'GET'
+    },
+      options);
+    }
+  export const notificationsControllerSetMuted = (
+    category: string,
+    setMutedDto: SetMutedDto,
+ options?: SecondParameter<typeof apiRequest<NotificationsControllerSetMuted200Item[]>>,) => {
+      return apiRequest<NotificationsControllerSetMuted200Item[]>(
+      {url: `/api/v1/me/notification-mutes/${encodeURIComponent(String(category))}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setMutedDto
+    },
+      options);
+    }
+  export const notificationsControllerRegister = (
+    registerDeviceDto: RegisterDeviceDto,
+ options?: SecondParameter<typeof apiRequest<void>>,) => {
+      return apiRequest<void>(
+      {url: `/api/v1/me/devices`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: registerDeviceDto
+    },
+      options);
+    }
+  export const notificationsControllerRemove = (
+    token: string,
+ options?: SecondParameter<typeof apiRequest<void>>,) => {
+      return apiRequest<void>(
+      {url: `/api/v1/me/devices/${encodeURIComponent(String(token))}`, method: 'DELETE'
+    },
+      options);
+    }
   export type MeControllerGetResult = NonNullable<Awaited<ReturnType<typeof meControllerGet>>>
 export type MeControllerUpdateProfileResult = NonNullable<Awaited<ReturnType<typeof meControllerUpdateProfile>>>
 export type MeControllerUpdateLocaleResult = NonNullable<Awaited<ReturnType<typeof meControllerUpdateLocale>>>
+export type NotificationsControllerListResult = NonNullable<Awaited<ReturnType<typeof notificationsControllerList>>>
+export type NotificationsControllerReadAllResult = NonNullable<Awaited<ReturnType<typeof notificationsControllerReadAll>>>
+export type NotificationsControllerMutesResult = NonNullable<Awaited<ReturnType<typeof notificationsControllerMutes>>>
+export type NotificationsControllerSetMutedResult = NonNullable<Awaited<ReturnType<typeof notificationsControllerSetMuted>>>
+export type NotificationsControllerRegisterResult = NonNullable<Awaited<ReturnType<typeof notificationsControllerRegister>>>
+export type NotificationsControllerRemoveResult = NonNullable<Awaited<ReturnType<typeof notificationsControllerRemove>>>

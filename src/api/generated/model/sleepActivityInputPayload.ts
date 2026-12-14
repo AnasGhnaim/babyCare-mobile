@@ -5,6 +5,8 @@
  * Backend for the BabyCare web dashboard and mobile app.
  * OpenAPI spec version: 1.0
  */
-import type { HomeSummarySchema0 } from './homeSummarySchema0';
 
-export type HomeSummaryRecentActivitiesItemPayload = {[key: string]: HomeSummarySchema0 | null};
+export type SleepActivityInputPayload = {
+  /** @maxLength 500 */
+  note?: string;
+};
