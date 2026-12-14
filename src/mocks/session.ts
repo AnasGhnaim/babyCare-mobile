@@ -33,22 +33,10 @@ export function currentUser() {
   return user
 }
 
-export const teacherMembership = (userId: string) =>
-  db.members.find((m) => m.userId === userId && m.role === 'TEACHER' && m.active)
-
 const assertActiveNursery = (nurseryId: string) => {
   if (db.nurseries.find((n) => n.id === nurseryId)?.status === 'SUSPENDED') {
     throw new ApiError('nurserySuspended', 403)
   }
-}
-
-/** The signed-in teacher's membership. Refused while the nursery is suspended. */
-export function requireTeacher() {
-  const user = currentUser()
-  const member = teacherMembership(user.id)
-  if (!member) throw new ApiError('unauthorized', 403)
-  assertActiveNursery(member.nurseryId)
-  return { user, member }
 }
 
 /** Children (not archived) the user is a guardian of. */
@@ -64,13 +52,4 @@ export function requireGuardianOf(childId: string) {
   if (!child) throw new ApiError('notFound', 404)
   assertActiveNursery(child.nurseryId)
   return { user, child }
-}
-
-/** Teacher access to one child of their nursery (all children, not only assigned ones). */
-export function requireTeacherChild(childId: string) {
-  const { user, member } = requireTeacher()
-  const child = db.children.find((c) => c.id === childId && c.nurseryId === member.nurseryId)
-  if (!child) throw new ApiError('notFound', 404)
-  if (child.archivedAt) throw new ApiError('childArchived', 409)
-  return { user, member, child }
 }

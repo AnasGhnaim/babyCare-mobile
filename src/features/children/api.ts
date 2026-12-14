@@ -1,82 +1,54 @@
-import { toBrand, type Room } from '@/features/nursery/types'
+import {
+  teacherViewsControllerGetChild,
+  teacherViewsControllerListChildren,
+  teacherViewsControllerListRooms,
+} from '@/api/generated/teacher/teacher'
+import { toActivityView } from '@/features/activities/map'
+import { withPendingDetail, withPendingItem } from '@/features/activities/queue'
 import { presenceOf } from '@/features/attendance/types'
+import type { Room } from '@/features/nursery/types'
+import { toBrand } from '@/features/nursery/types'
 import { todayInZone } from '@/lib/format'
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
 import {
-  activeMedications,
   activitiesOn,
   attendanceOn,
   nurseryTimezone,
-  openSleepOf,
   roomName,
   summarizeDay,
   toAttendanceView,
   userName,
 } from '@/mocks/joins'
-import { currentUser, guardianChildren, hasMockUser, requireGuardianOf, requireTeacher, requireTeacherChild } from '@/mocks/session'
+import { currentUser, guardianChildren, hasMockUser, requireGuardianOf } from '@/mocks/session'
 import type { ChildDay, ChildProfile, ParentChildItem, PhotoItem, TeacherChildDetail, TeacherChildItem } from './types'
 
 /** All active (not archived) children of the teacher's nursery, with today's state. */
 export async function listTeacherChildren(): Promise<TeacherChildItem[]> {
-  if (!hasMockUser()) return []
-  await delay(300)
-  const { user, member } = requireTeacher()
-  const timeZone = nurseryTimezone(member.nurseryId)
-  const today = todayInZone(timeZone)
-  const mine = new Set(db.assignments.filter((a) => a.memberId === member.id).map((a) => a.childId))
-
-  return db.children
-    .filter((c) => c.nurseryId === member.nurseryId && !c.archivedAt)
-    .map((child): TeacherChildItem => {
-      const attendance = attendanceOn(child.id, today, timeZone)
-      const activities = activitiesOn(child.id, today, timeZone, user.id)
-      return {
-        id: child.id,
-        name: child.name,
-        photoUrl: child.photoUrl,
-        birthDate: child.birthDate,
-        roomId: child.roomId,
-        roomName: roomName(child.roomId),
-        allergies: child.allergies,
-        photoConsent: child.photoConsent,
-        isMine: mine.has(child.id),
-        presence: presenceOf(attendance),
-        attendance: attendance ? toAttendanceView(attendance) : null,
-        lastActivity: activities.at(-1) ?? null,
-        openSleep: openSleepOf(activities),
-      }
-    })
-    .sort((a, b) => a.name.localeCompare(b.name, 'ar'))
+  const children = await teacherViewsControllerListChildren()
+  return children.map((child) =>
+    withPendingItem({
+      ...child,
+      lastActivity: child.lastActivity ? toActivityView(child.lastActivity) : null,
+      openSleep: child.openSleep ? toActivityView(child.openSleep) : null,
+    }),
+  )
 }
 
 export async function listRooms(): Promise<Room[]> {
-  if (!hasMockUser()) return []
-  await delay(150)
-  const { member } = requireTeacher()
-  return db.rooms.filter((r) => r.nurseryId === member.nurseryId).map((r) => ({ ...r }))
+  return teacherViewsControllerListRooms()
 }
 
 export async function getTeacherChild(childId: string): Promise<TeacherChildDetail> {
-  await delay(300)
-  const { user, member, child } = requireTeacherChild(childId)
-  const timeZone = nurseryTimezone(member.nurseryId)
-  const today = todayInZone(timeZone)
-  const attendance = attendanceOn(child.id, today, timeZone)
-  const activities = activitiesOn(child.id, today, timeZone, user.id)
-  return {
-    child: { ...child },
-    roomName: roomName(child.roomId),
-    presence: presenceOf(attendance),
-    attendance: attendance ? toAttendanceView(attendance) : null,
-    activities,
-    summary: summarizeDay(activities),
-    openSleep: openSleepOf(activities),
-    medications: activeMedications(child, today, activities),
-  }
+  const detail = await teacherViewsControllerGetChild(childId)
+  return withPendingDetail({
+    ...detail,
+    activities: detail.activities.map((activity) => toActivityView(activity)),
+    openSleep: detail.openSleep ? toActivityView(detail.openSleep) : null,
+  })
 }
 
-// ── Parent ──────────────────────────────────────────────────────────────────
+// ── Parent (still the in-memory mock; the parent migration owns these) ──
 
 const nurseryOf = (id: string) => db.nurseries.find((n) => n.id === id)
 
@@ -119,7 +91,7 @@ export async function getChildDay(childId: string, day?: string): Promise<ChildD
     attendance: attendance ? toAttendanceView(attendance) : null,
     activities,
     summary: summarizeDay(activities),
-    openSleep: date === today ? openSleepOf(activities) : null,
+    openSleep: date === today ? (activities.findLast((a) => a.type === 'SLEEP' && !a.endedAt) ?? null) : null,
   }
 }
 
@@ -133,7 +105,12 @@ export async function listChildPhotos(childId: string): Promise<PhotoItem[]> {
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
     .flatMap((a) =>
       a.type === 'PHOTO'
-        ? a.payload.photoUrls.map((url) => ({ url, activityId: a.id, occurredAt: a.occurredAt, caption: a.payload.caption ?? null }))
+        ? a.payload.photoUrls.map((url) => ({
+            url,
+            activityId: a.id,
+            occurredAt: a.occurredAt,
+            caption: a.payload.caption ?? null,
+          }))
         : [],
     )
 }
