@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat')
 
 module.exports = defineConfig([
   expoConfig,
-  { ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*'] },
+  { ignores: ['dist/*', '.expo/*', 'android/*', 'ios/*', 'src/api/generated/**'] },
   {
     rules: {
       // Components never import mocks; only src/features/*/api.ts may.

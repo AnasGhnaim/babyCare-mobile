@@ -38,6 +38,12 @@ export const API_ERROR_CODES = [
   'photoConsentMissing',
   'childNotPresent',
   'invalidDates',
+  // API codes. `validation` carries per-field i18n keys in `fields`.
+  'validation',
+  'tooManyAttempts',
+  'resetLinkInvalid',
+  'invitationInvalid',
+  'fileInvalid',
 ] as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
@@ -45,12 +51,15 @@ export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 export class ApiError extends Error {
   readonly code: ApiErrorCode
   readonly status?: number
+  /** i18n keys, keyed by the request field that failed. */
+  readonly fields?: Record<string, string>
 
-  constructor(code: ApiErrorCode, status?: number) {
+  constructor(code: ApiErrorCode, status?: number, fields?: Record<string, string>) {
     super(code)
     this.name = 'ApiError'
     this.code = code
     this.status = status
+    this.fields = fields
   }
 }
 

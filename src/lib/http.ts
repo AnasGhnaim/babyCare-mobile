@@ -1,8 +1,11 @@
-import axios from 'axios'
-import { ApiError, isApiErrorCode } from './api-error'
+import axios, { isAxiosError, type AxiosRequestConfig } from 'axios'
+import { ApiError, isApiErrorCode, type ApiErrorCode } from './api-error'
 import { tokenStorage } from './storage'
 
-/** Real API client. Unused while the feature api.ts files read the mocks. */
+/**
+ * Server origin only (`EXPO_PUBLIC_API_URL`). OpenAPI paths already start with `/api/v1`.
+ * The bearer token is the mobile session from SecureStore.
+ */
 export const http = axios.create({ baseURL: process.env.EXPO_PUBLIC_API_URL, timeout: 15_000 })
 
 http.interceptors.request.use((config) => {
@@ -11,11 +14,28 @@ http.interceptors.request.use((config) => {
   return config
 })
 
+/** The body's `code` wins. A 404 is not `notFound` unless the body says so. */
+function codeOf(data: unknown): ApiErrorCode {
+  if (!data || typeof data !== 'object' || !('code' in data)) return 'unknown'
+  return isApiErrorCode(data.code) ? data.code : 'unknown'
+}
+
+function fieldsOf(data: unknown): Record<string, string> | undefined {
+  if (!data || typeof data !== 'object' || !('fields' in data)) return undefined
+  const fields = data.fields
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) return undefined
+  const entries = Object.entries(fields).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+  return entries.length ? Object.fromEntries(entries) : undefined
+}
+
 http.interceptors.response.use(undefined, (error: unknown) => {
-  if (axios.isAxiosError(error)) {
-    const code: unknown = error.response?.data?.code
-    if (!error.response) throw new ApiError('network')
-    throw new ApiError(isApiErrorCode(code) ? code : 'unknown', error.response.status)
-  }
-  throw error
+  if (!isAxiosError(error)) throw error
+  if (!error.response) throw new ApiError('network')
+  const data: unknown = error.response.data
+  throw new ApiError(codeOf(data), error.response.status, fieldsOf(data))
 })
+
+/** Orval mutator. Resolves to the response body; failures reject with ApiError. */
+export function apiRequest<T>(config: AxiosRequestConfig, options?: AxiosRequestConfig): Promise<T> {
+  return http({ ...config, ...options }).then(({ data }) => data as T)
+}

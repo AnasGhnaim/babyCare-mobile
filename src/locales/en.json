@@ -63,7 +63,12 @@
     "emailTaken": "An account with this email already exists. Sign in instead.",
     "wrongPassword": "Your current password is incorrect.",
     "emailInUse": "This email already belongs to an admin or another invitation.",
-    "memberInactive": "This teacher is deactivated. Activate them first."
+    "memberInactive": "This teacher is deactivated. Activate them first.",
+    "validation": "Some of these details need to be corrected.",
+    "tooManyAttempts": "Too many attempts. Wait a moment and try again.",
+    "resetLinkInvalid": "This reset link is invalid or has expired. Request a new one.",
+    "invitationInvalid": "This invitation link is invalid. Ask for a new one.",
+    "fileInvalid": "This file can't be used. Check its type and size."
   },
   "validation": {
     "phone": "Enter a valid Jordanian mobile number, e.g. 79 123 4567",
@@ -87,7 +92,9 @@
     "passwordShort": "Use at least 8 characters",
     "passwordLong": "Use at most 128 characters",
     "passwordWeak": "Use at least one letter and one number",
-    "passwordMismatch": "The passwords don't match"
+    "passwordMismatch": "The passwords don't match",
+    "invalid": "This value isn't valid.",
+    "unknownField": "This field isn't recognized."
   },
   "roles": {
     "TEACHER": "Teacher",
@@ -106,7 +113,9 @@
     "invited": "Invited to BabyCare?",
     "createAccount": "Create your account",
     "signUpTitle": "Create your account",
-    "signUpDescription": "Use the email address your invitation was sent to.",
+    "signUpDescription": "You're invited to {{nursery}}.",
+    "signUpLink": "Open the link in your invitation email to create your account.",
+    "emailLocked": "This email comes from your invitation and can't be changed.",
     "fullName": "Full name",
     "nameLabel": "Full name",
     "namePlaceholder": "e.g. Salma Nabulsi",
