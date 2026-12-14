@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect } from 'react'
+import { unregisterPushDevice } from '@/features/notifications/push'
 import { ApiError, type ApiErrorCode } from '@/lib/api-error'
 import { DEFAULT_TIMEZONE } from '@/lib/format'
 import type { Locale } from '@/lib/locale'
@@ -71,11 +72,13 @@ export function useSignOut() {
   const client = useQueryClient()
   const signOut = useSessionStore((s) => s.signOut)
   return useCallback(() => {
-    // Logout reads the bearer token, then the store clears SecureStore.
-    void api.logout().finally(() => {
-      signOut()
-      client.clear()
-    })
+    // Drop the push token while the bearer is still in SecureStore, then revoke the session.
+    void unregisterPushDevice()
+      .finally(() => api.logout())
+      .finally(() => {
+        signOut()
+        client.clear()
+      })
   }, [client, signOut])
 }
 

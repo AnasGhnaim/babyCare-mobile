@@ -18,6 +18,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ErrorState } from '@/components/ui/states'
 import { Toaster } from '@/components/ui/toast'
 import { useAuthGate, useMe } from '@/features/auth/hooks'
+import { PushRuntime } from '@/features/notifications/push-runtime'
 import { initialLocale } from '@/lib/i18n' // also initializes i18next
 import { queryClient } from '@/lib/query-client'
 import { needsDirectionRestart, restartApp } from '@/lib/rtl'
@@ -65,6 +66,7 @@ function RootNavigator() {
 
   return (
     <>
+      <PushRuntime />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={gate !== 'teacher' && gate !== 'parent'}>
           <Stack.Screen name="(auth)" />
