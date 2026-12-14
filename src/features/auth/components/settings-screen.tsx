@@ -20,6 +20,7 @@ import { formatPhone } from '@/lib/phone'
 import { changeLocale } from '@/lib/rtl'
 import { useLocale } from '@/lib/use-locale'
 import { useBrandColors } from '@/theme/brand'
+import { useApiFieldErrors } from '../form-error'
 import { useAuthGate, useSignOut, useUpdateLocale, useUpdateProfile } from '../hooks'
 import { useSessionStore } from '../store'
 import { profileSchema, type ProfileInput } from '../types'
@@ -113,6 +114,7 @@ function ProfileForm({ name }: { name: string }) {
   const { t } = useTranslation()
   const update = useUpdateProfile()
   const form = useForm<ProfileInput>({ resolver: zodResolver(profileSchema), values: { name } })
+  useApiFieldErrors(form, update.error)
   const submit = () =>
     void form.handleSubmit((values) => update.mutate(values, { onSuccess: () => form.reset(values) }))()
 
@@ -126,7 +128,11 @@ function ProfileForm({ name }: { name: string }) {
           <Input
             label={t('auth.nameLabel')}
             value={field.value}
-            onChangeText={field.onChange}
+            onChangeText={(value) => {
+              field.onChange(value)
+              if (update.error) update.reset()
+              form.clearErrors('name')
+            }}
             onBlur={field.onBlur}
             error={fieldState.error?.message}
             hint={update.isSuccess && !form.formState.isDirty ? t('settings.saved') : undefined}

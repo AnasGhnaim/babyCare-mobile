@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { ApiError, type ApiErrorCode } from '@/lib/api-error'
 import { DEFAULT_TIMEZONE } from '@/lib/format'
 import type { Locale } from '@/lib/locale'
@@ -37,6 +37,15 @@ export function useSignUp() {
   return useMutation({ mutationFn: api.signUp, onSuccess: useStartSession() })
 }
 
+export function useInvitation(token: string | undefined) {
+  return useQuery({
+    queryKey: ['auth', 'invitation', token],
+    queryFn: () => api.getInvitation(token!),
+    enabled: !!token,
+    retry: false,
+  })
+}
+
 export function useRequestPasswordReset() {
   return useMutation({ mutationFn: api.requestPasswordReset })
 }
@@ -61,10 +70,13 @@ export function useUpdateLocale() {
 export function useSignOut() {
   const client = useQueryClient()
   const signOut = useSessionStore((s) => s.signOut)
-  return () => {
-    signOut()
-    client.clear()
-  }
+  return useCallback(() => {
+    // Logout reads the bearer token, then the store clears SecureStore.
+    void api.logout().finally(() => {
+      signOut()
+      client.clear()
+    })
+  }, [client, signOut])
 }
 
 export type Gate =

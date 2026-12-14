@@ -8,6 +8,7 @@ import { ScreenHeader } from '@/components/ui/screen-header'
 import { Text } from '@/components/ui/text'
 import { errorCode } from '@/lib/api-error'
 import { notifySuccess } from '@/lib/feedback'
+import { useApiFieldErrors } from '../form-error'
 import { useChangePassword } from '../hooks'
 import { changePasswordSchema, type ChangePasswordInput } from '../types'
 import { PasswordField } from './fields'
@@ -22,6 +23,7 @@ export function ChangePasswordScreen() {
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: '', password: '', confirmPassword: '' },
   })
+  useApiFieldErrors(form, change.error)
   const submit = () =>
     void form.handleSubmit((values) =>
       change.mutate(values, {
@@ -31,7 +33,10 @@ export function ChangePasswordScreen() {
         },
       }),
     )()
-  const clearError = () => change.error && change.reset()
+  const clearError = () => {
+    if (change.error) change.reset()
+    form.clearErrors()
+  }
 
   return (
     <Screen footer={<Button label={t('auth.changePassword')} onPress={submit} loading={change.isPending} fullWidth />}>
@@ -44,6 +49,7 @@ export function ChangePasswordScreen() {
         name="password"
         label={t('auth.newPassword')}
         hint={t('auth.passwordHint')}
+        onEdit={clearError}
         isNew
       />
       <PasswordField
@@ -51,6 +57,7 @@ export function ChangePasswordScreen() {
         name="confirmPassword"
         label={t('auth.confirmPassword')}
         onSubmitEditing={submit}
+        onEdit={clearError}
         isNew
       />
     </Screen>

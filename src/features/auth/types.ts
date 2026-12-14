@@ -75,10 +75,17 @@ export const loginSchema = z.object({
 })
 export type LoginInput = z.infer<typeof loginSchema>
 
-/** First sign-in of an invited person: the email must match a pending invitation. */
+/** What `GET /auth/invitations/:token` returns so sign-up can show the email read-only. */
+export interface InvitationPreview {
+  email: string
+  role: 'ADMIN' | 'TEACHER' | 'PARENT'
+  nurseryName: string
+}
+
+/** The link's token proves the email. The email is shown, not sent. */
 export const signUpSchema = z
   .object({
-    email: emailSchema,
+    invitationToken: z.string().min(1, 'validation.required').max(200, 'validation.tooLong'),
     name: requiredText(80),
     password: newPasswordSchema,
     confirmPassword: z.string(),

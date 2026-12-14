@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Screen } from '@/components/ui/screen'
 import { Text } from '@/components/ui/text'
 import { errorCode } from '@/lib/api-error'
+import { useApiFieldErrors } from '../form-error'
 import { useLogin, useSignOutReason } from '../hooks'
 import { loginSchema, type LoginInput } from '../types'
 import { AuthHeader } from './auth-header'
@@ -19,13 +20,17 @@ export function SignInScreen() {
   const login = useLogin()
   const reason = useSignOutReason((s) => s.code)
   const form = useForm<LoginInput>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } })
+  useApiFieldErrors(form, login.error)
 
   const submit = () =>
     void form.handleSubmit((values) => {
       useSignOutReason.getState().set(null)
       login.mutate(values)
     })()
-  const clearError = () => login.error && login.reset()
+  const clearError = () => {
+    if (login.error) login.reset()
+    form.clearErrors()
+  }
   const apiError = login.error ? errorCode(login.error) : reason
 
   return (
