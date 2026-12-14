@@ -1,6 +1,6 @@
 import { delay } from '@/mocks/delay'
 import { db } from '@/mocks/db'
-import { requireTeacher } from '@/mocks/session'
+import { hasMockUser, requireTeacher } from '@/mocks/session'
 import type { MyTeacherProfile } from './types'
 
 /**
@@ -8,6 +8,7 @@ import type { MyTeacherProfile } from './types'
  * before "Add teacher" existed). Medical notes and the degree file stay with the admin.
  */
 export async function getMyTeacherProfile(): Promise<MyTeacherProfile | null> {
+  if (!hasMockUser()) return null
   await delay(250)
   const { member } = requireTeacher()
   const profile = db.teacherProfiles.find((p) => p.memberId === member.id)

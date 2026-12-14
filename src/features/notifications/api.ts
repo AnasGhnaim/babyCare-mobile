@@ -1,10 +1,11 @@
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
-import { currentUser } from '@/mocks/session'
+import { currentUser, hasMockUser } from '@/mocks/session'
 import type { AppNotification, NotificationCategory } from './types'
 
 /** In-app notifications, newest first. */
 export async function listNotifications(): Promise<AppNotification[]> {
+  if (!hasMockUser()) return []
   await delay(250)
   const user = currentUser()
   return db.notifications
@@ -14,6 +15,7 @@ export async function listNotifications(): Promise<AppNotification[]> {
 }
 
 export async function markAllRead(): Promise<void> {
+  if (!hasMockUser()) return
   await delay(150)
   const user = currentUser()
   const now = new Date().toISOString()
@@ -21,12 +23,14 @@ export async function markAllRead(): Promise<void> {
 }
 
 export async function getMutedCategories(): Promise<NotificationCategory[]> {
+  if (!hasMockUser()) return []
   await delay(150)
   return [...(db.mutedCategories[currentUser().id] ?? [])]
 }
 
 /** Mute or unmute one category for the signed-in guardian. */
 export async function setCategoryMuted(category: NotificationCategory, muted: boolean): Promise<NotificationCategory[]> {
+  if (!hasMockUser()) return []
   await delay(150)
   const user = currentUser()
   const current = new Set(db.mutedCategories[user.id] ?? [])

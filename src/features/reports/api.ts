@@ -1,10 +1,11 @@
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
-import { requireGuardianOf } from '@/mocks/session'
+import { hasMockUser, requireGuardianOf } from '@/mocks/session'
 import type { Report } from './types'
 
 /** Newest first. `pdfUrl` is null while the PDF is being prepared. */
 export async function listReports(childId: string): Promise<Report[]> {
+  if (!hasMockUser()) return []
   await delay(300)
   const { child } = requireGuardianOf(childId)
   return db.reports

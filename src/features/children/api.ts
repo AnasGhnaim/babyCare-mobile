@@ -14,11 +14,12 @@ import {
   toAttendanceView,
   userName,
 } from '@/mocks/joins'
-import { currentUser, guardianChildren, requireGuardianOf, requireTeacher, requireTeacherChild } from '@/mocks/session'
+import { currentUser, guardianChildren, hasMockUser, requireGuardianOf, requireTeacher, requireTeacherChild } from '@/mocks/session'
 import type { ChildDay, ChildProfile, ParentChildItem, PhotoItem, TeacherChildDetail, TeacherChildItem } from './types'
 
 /** All active (not archived) children of the teacher's nursery, with today's state. */
 export async function listTeacherChildren(): Promise<TeacherChildItem[]> {
+  if (!hasMockUser()) return []
   await delay(300)
   const { user, member } = requireTeacher()
   const timeZone = nurseryTimezone(member.nurseryId)
@@ -50,6 +51,7 @@ export async function listTeacherChildren(): Promise<TeacherChildItem[]> {
 }
 
 export async function listRooms(): Promise<Room[]> {
+  if (!hasMockUser()) return []
   await delay(150)
   const { member } = requireTeacher()
   return db.rooms.filter((r) => r.nurseryId === member.nurseryId).map((r) => ({ ...r }))
@@ -80,6 +82,7 @@ const nurseryOf = (id: string) => db.nurseries.find((n) => n.id === id)
 
 /** The signed-in parent's children (archived ones are hidden). */
 export async function listMyChildren(): Promise<ParentChildItem[]> {
+  if (!hasMockUser()) return []
   await delay(250)
   const user = currentUser()
   return guardianChildren(user.id).flatMap((c) => {
@@ -122,6 +125,7 @@ export async function getChildDay(childId: string, day?: string): Promise<ChildD
 
 /** Every photo of the child, newest first. */
 export async function listChildPhotos(childId: string): Promise<PhotoItem[]> {
+  if (!hasMockUser()) return []
   await delay(300)
   const { child } = requireGuardianOf(childId)
   return db.activities

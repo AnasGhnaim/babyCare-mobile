@@ -4,7 +4,7 @@ import { todayInZone } from '@/lib/format'
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
 import { nurseryTimezone, userName } from '@/mocks/joins'
-import { requireGuardianOf } from '@/mocks/session'
+import { hasMockUser, requireGuardianOf } from '@/mocks/session'
 import { medicationInputSchema, type MedicationInput } from './input'
 import { medicationStatus, type MedicationAuth, type MedicationView } from './types'
 
@@ -32,6 +32,7 @@ function toView(auth: MedicationAuth, today: string): MedicationView {
 
 /** Active first, then upcoming, ended, revoked. */
 export async function listMedications(childId: string): Promise<MedicationView[]> {
+  if (!hasMockUser()) return []
   await delay(300)
   const { child } = requireGuardianOf(childId)
   const today = todayInZone(nurseryTimezone(child.nurseryId))

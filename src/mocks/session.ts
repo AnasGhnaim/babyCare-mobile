@@ -8,9 +8,19 @@ const TOKEN_PREFIX = 'mock.'
 /** What the real API derives from the auth token: the signed-in user. */
 export const mockToken = (userId: string) => TOKEN_PREFIX + userId
 
+/**
+ * A real API token is not `mock.<userId>`, so it has no row in the mock database.
+ * Lists treat that as empty; a missing session is still unauthorized.
+ */
+export function hasMockUser() {
+  const token = useSessionStore.getState().token
+  if (!token?.startsWith(TOKEN_PREFIX)) return false
+  return db.users.some((user) => user.id === token.slice(TOKEN_PREFIX.length))
+}
+
 export function currentUserId() {
   const token = useSessionStore.getState().token
-  if (!token?.startsWith(TOKEN_PREFIX)) throw new ApiError('unauthorized', 401)
+  if (!token?.startsWith(TOKEN_PREFIX)) throw new ApiError(token ? 'notFound' : 'unauthorized', token ? 404 : 401)
   return token.slice(TOKEN_PREFIX.length)
 }
 
