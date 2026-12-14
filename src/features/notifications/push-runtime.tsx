@@ -9,7 +9,7 @@ import { notificationRoutes } from './routes'
 
 /**
  * Registers the device after login and session restore, and opens the child's screen when a push is tapped.
- * The mock only notified guardians, so a teacher-only account does not change screens.
+ * A teacher-only account does not change screens.
  */
 export function PushRuntime() {
   if (Platform.OS === 'web') return null
