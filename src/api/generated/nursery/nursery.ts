@@ -11,11 +11,13 @@ import type {
   ChildListItemDto,
   ChildrenControllerListParams,
   HomeSummary,
+  MedicationAuthListItemDto,
   MySubscriptionDto,
   NurseryBillingControllerPaymentsParams,
   NurseryDto,
   NurseryInputDto,
   PaymentPageDto,
+  ReportDto,
   RestoreChildDto,
   Room,
   RoomInput,
@@ -165,6 +167,22 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const nurseryMedicationsControllerList = (
+    id: string,
+ options?: SecondParameter<typeof apiRequest<MedicationAuthListItemDto[]>>,) => {
+      return apiRequest<MedicationAuthListItemDto[]>(
+      {url: `/api/v1/nursery/children/${encodeURIComponent(String(id))}/medications`, method: 'GET'
+    },
+      options);
+    }
+  export const nurseryReportsControllerList = (
+    id: string,
+ options?: SecondParameter<typeof apiRequest<ReportDto[]>>,) => {
+      return apiRequest<ReportDto[]>(
+      {url: `/api/v1/nursery/children/${encodeURIComponent(String(id))}/reports`, method: 'GET'
+    },
+      options);
+    }
   export type NurseryBillingControllerSubscriptionResult = NonNullable<Awaited<ReturnType<typeof nurseryBillingControllerSubscription>>>
 export type NurseryBillingControllerPaymentsResult = NonNullable<Awaited<ReturnType<typeof nurseryBillingControllerPayments>>>
 export type NurserySettingsControllerGetResult = NonNullable<Awaited<ReturnType<typeof nurserySettingsControllerGet>>>
@@ -180,3 +198,5 @@ export type ChildrenControllerGetResult = NonNullable<Awaited<ReturnType<typeof 
 export type ChildrenControllerUpdateResult = NonNullable<Awaited<ReturnType<typeof childrenControllerUpdate>>>
 export type ChildrenControllerArchiveResult = NonNullable<Awaited<ReturnType<typeof childrenControllerArchive>>>
 export type ChildrenControllerRestoreResult = NonNullable<Awaited<ReturnType<typeof childrenControllerRestore>>>
+export type NurseryMedicationsControllerListResult = NonNullable<Awaited<ReturnType<typeof nurseryMedicationsControllerList>>>
+export type NurseryReportsControllerListResult = NonNullable<Awaited<ReturnType<typeof nurseryReportsControllerList>>>

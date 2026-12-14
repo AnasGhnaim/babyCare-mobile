@@ -6,5 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-
-export type HomeSummarySchema0 = string | number | boolean | (HomeSummarySchema0 | null)[] | {[key: string]: HomeSummarySchema0 | null} | null;
+export type NurseryAttendanceControllerHistoryParams = {
+  limit?: string;
+  before?: string;
+};
