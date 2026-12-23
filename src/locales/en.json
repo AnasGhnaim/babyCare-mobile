@@ -113,6 +113,7 @@
     "forgotPassword": "Forgot password?",
     "invited": "Invited to BabyCare?",
     "createAccount": "Create your account",
+    "or": "or",
     "signUpTitle": "Create your account",
     "signUpDescription": "You're invited to {{nursery}}.",
     "signUpLink": "Open the link in your invitation email to create your account.",

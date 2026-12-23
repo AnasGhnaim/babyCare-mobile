@@ -113,6 +113,7 @@
     "forgotPassword": "نسيت كلمة المرور؟",
     "invited": "وصلتك دعوة إلى بيبي كير؟",
     "createAccount": "أنشئ حسابك",
+    "or": "أو",
     "signUpTitle": "إنشاء حسابك",
     "signUpDescription": "أنت مدعو إلى {{nursery}}.",
     "signUpLink": "افتح الرابط في رسالة الدعوة لإنشاء حسابك.",

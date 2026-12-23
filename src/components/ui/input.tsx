@@ -14,10 +14,12 @@ export interface InputProps extends TextInputProps {
   className?: string
   /** Shown inside the field at the end, e.g. a show-password button (at most 44pt wide). */
   trailing?: ReactNode
+  /** Decorative icon inside the field at the start (20pt). */
+  leading?: ReactNode
   ref?: Ref<ComponentRef<typeof TextInput>>
 }
 
-export function Input({ label, error, hint, className, trailing, onFocus, onBlur, ...props }: InputProps) {
+export function Input({ label, error, hint, className, trailing, leading, onFocus, onBlur, ...props }: InputProps) {
   const { t } = useTranslation()
   const [focused, setFocused] = useState(false)
   return (
@@ -29,6 +31,7 @@ export function Input({ label, error, hint, className, trailing, onFocus, onBlur
           className={cn(
             'h-14 rounded-2xl border bg-card px-4 text-start font-plex text-[16px] text-text outline-none',
             trailing && 'pe-14',
+            leading && 'ps-12',
             error ? 'border-destructive' : focused ? 'border-primary' : 'border-border',
             className,
           )}
@@ -46,6 +49,11 @@ export function Input({ label, error, hint, className, trailing, onFocus, onBlur
           // so start/end padding and the trailing button stay on the same side.
           style={[{ writingDirection: isRTL() ? 'rtl' : 'ltr' }, props.style]}
         />
+        {leading && (
+          <View className="absolute start-4" pointerEvents="none">
+            {leading}
+          </View>
+        )}
         {trailing && <View className="absolute end-1">{trailing}</View>}
       </View>
       {error ? (

@@ -13,9 +13,20 @@ interface ScreenProps {
   onRefresh?: () => void
   edges?: Edge[]
   className?: string
+  /** Drawn behind everything, edge to edge (e.g. a full-screen image). */
+  background?: ReactNode
 }
 
-export function Screen({ children, footer, scroll = true, refreshing, onRefresh, edges = ['top'], className }: ScreenProps) {
+export function Screen({
+  children,
+  footer,
+  scroll = true,
+  refreshing,
+  onRefresh,
+  edges = ['top'],
+  className,
+  background,
+}: ScreenProps) {
   const colors = useBrandColors()
   const body = scroll ? (
     <ScrollView
@@ -23,7 +34,12 @@ export function Screen({ children, footer, scroll = true, refreshing, onRefresh,
       keyboardShouldPersistTaps="handled"
       refreshControl={
         onRefresh ? (
-          <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />
+          <RefreshControl
+            refreshing={!!refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         ) : undefined
       }
     >
@@ -35,6 +51,7 @@ export function Screen({ children, footer, scroll = true, refreshing, onRefresh,
 
   return (
     <SafeAreaView edges={edges} className="flex-1 bg-background">
+      {background && <View className="absolute inset-0">{background}</View>}
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {body}
         {footer && <View className="gap-2 border-t-hairline border-border bg-background px-5 pb-4 pt-3">{footer}</View>}

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react-native'
 import { ActivityIndicator, Pressable, View, type PressableProps } from 'react-native'
 import { cn } from '@/lib/cn'
+import { flipStyle } from '@/lib/rtl'
 import { useBrandColors } from '@/theme/brand'
 import { Text } from './text'
 
@@ -24,6 +25,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
   variant?: keyof typeof variants
   size?: keyof typeof sizes
   icon?: LucideIcon
+  /** Mirror a directional icon (arrows) in RTL. */
+  flipIcon?: boolean
   loading?: boolean
   fullWidth?: boolean
   className?: string
@@ -35,6 +38,7 @@ export function Button({
   variant = 'primary',
   size = 'lg',
   icon: Icon,
+  flipIcon,
   loading,
   disabled,
   fullWidth,
@@ -67,7 +71,7 @@ export function Button({
             <ActivityIndicator color={iconColor} />
           ) : (
             <>
-              {Icon && <Icon size={20} color={iconColor} />}
+              {Icon && <Icon size={20} color={iconColor} style={flipIcon ? flipStyle() : undefined} />}
               <Text variant="label" tone={style.text} className="text-center text-[15px]">
                 {label}
               </Text>
