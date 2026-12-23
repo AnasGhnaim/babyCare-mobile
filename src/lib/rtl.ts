@@ -35,7 +35,10 @@ export function needsDirectionRestart(locale: Locale) {
 
 export async function changeLocale(locale: Locale) {
   saveLocale(locale)
-  storage.remove(RESTART_KEY)
+  // This reload is the one restart for this locale. Without the mark, startup sees the direction
+  // still wrong (Expo Go/dev apply it only on a cold start) and reloads again while the runtime is
+  // starting: white screen + "[runtime not ready]: Invariant Violation".
+  storage.set(RESTART_KEY, locale)
   I18nManager.forceRTL(locale === 'ar')
   await restartApp()
 }
