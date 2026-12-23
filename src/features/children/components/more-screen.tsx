@@ -1,12 +1,11 @@
 import { useRouter, type Href } from 'expo-router'
-import { Bell, ChevronRight, FileText, Settings, UserRound, type LucideIcon } from 'lucide-react-native'
+import { ChevronRight, FileText, Settings, UserRound, type LucideIcon } from 'lucide-react-native'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import { Avatar } from '@/components/ui/avatar'
 import { PressableCard } from '@/components/ui/card'
 import { Screen } from '@/components/ui/screen'
 import { Text } from '@/components/ui/text'
-import { useUnreadCount } from '@/features/notifications/hooks'
 import { formatAge } from '@/lib/format'
 import { flipStyle } from '@/lib/rtl'
 import { useBrandColors } from '@/theme/brand'
@@ -16,7 +15,6 @@ import { ChildSwitcher } from './child-switcher'
 export function MoreScreen() {
   const { t } = useTranslation()
   const { list, child, select } = useSelectedChild()
-  const unread = useUnreadCount()
 
   return (
     <Screen>
@@ -40,13 +38,12 @@ export function MoreScreen() {
       )}
       <Row icon={UserRound} label={t('more.profile')} href="/child-profile" />
       <Row icon={FileText} label={t('more.reports')} href="/reports" />
-      <Row icon={Bell} label={t('more.notifications')} href="/notifications" badge={unread} />
       <Row icon={Settings} label={t('settings.title')} href="/account" />
     </Screen>
   )
 }
 
-function Row({ icon: Icon, label, href, badge }: { icon: LucideIcon; label: string; href: Href; badge?: number }) {
+function Row({ icon: Icon, label, href }: { icon: LucideIcon; label: string; href: Href }) {
   const colors = useBrandColors()
   const router = useRouter()
   return (
@@ -57,13 +54,6 @@ function Row({ icon: Icon, label, href, badge }: { icon: LucideIcon; label: stri
       <Text variant="label" className="flex-1 text-[15px]">
         {label}
       </Text>
-      {!!badge && (
-        <View className="h-6 min-w-6 items-center justify-center rounded-full bg-destructive px-2">
-          <Text variant="caption" tone="inverse" className="font-plex-semibold">
-            {badge}
-          </Text>
-        </View>
-      )}
       <View style={flipStyle()}>
         <ChevronRight size={20} color={colors.muted} />
       </View>

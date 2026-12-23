@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/text'
 import { ActivityCard } from '@/features/activities/components/activity-card'
 import { SummaryStrip } from '@/features/activities/components/summary-strip'
 import { useAuthGate } from '@/features/auth/hooks'
+import { NotificationBell } from '@/features/notifications/components/notification-bell'
 import { NurseryLogo } from '@/features/nursery/components/nursery-logo'
 import { hourInZone, todayInZone } from '@/lib/format'
 import { useChildDay, useSelectedChild } from '../parent-hooks'
@@ -67,6 +68,7 @@ export function ParentHomeScreen() {
           <Text variant="display">{t('home.title', { name: firstName(child.name) })}</Text>
         </View>
         <NurseryLogo brand={child.brand} />
+        <NotificationBell />
       </View>
       <ChildSwitcher
         list={list}
