@@ -14,7 +14,7 @@ import { Text } from '@/components/ui/text'
 import { ActivityActionsSheet } from '@/features/activities/components/activity-actions-sheet'
 import { ActivityCard } from '@/features/activities/components/activity-card'
 import { LogTypeGrid } from '@/features/activities/components/log-type-grid'
-import { SummaryStrip } from '@/features/activities/components/summary-strip'
+import { SummaryFilterBar, SummaryStrip, type SummaryType } from '@/features/activities/components/summary-strip'
 import { useEndSleep } from '@/features/activities/hooks'
 import { activityMeta } from '@/features/activities/meta'
 import type { ActivityView } from '@/features/activities/types'
@@ -38,7 +38,11 @@ export function ChildScreen() {
   const checkOutRef = useRef<SheetRef>(null)
   const actionsRef = useRef<SheetRef>(null)
   const [selected, setSelected] = useState<ActivityView | null>(null)
+  // Tapping a summary tile shows only that type in the timeline.
+  const [filter, setFilter] = useState<SummaryType | null>(null)
   const detail = query.data
+  const all = detail?.activities ?? []
+  const activities = filter ? all.filter((a) => a.type === filter) : all
 
   return (
     <View className="flex-1 bg-background">
@@ -71,13 +75,16 @@ export function ChildScreen() {
                 />
               </View>
             )}
-            <SummaryStrip summary={detail.summary} />
+            <SummaryStrip summary={detail.summary} selected={filter} onSelect={setFilter} />
             <MedicationsDue detail={detail} />
-            <Text variant="heading">{t('child.timeline')}</Text>
-            {detail.activities.length === 0 ? (
-              <EmptyState icon={ClipboardList} title={t('child.emptyTimeline')} />
+            <SummaryFilterBar filter={filter} onClear={() => setFilter(null)} title={t('child.timeline')} />
+            {activities.length === 0 ? (
+              <EmptyState
+                icon={ClipboardList}
+                title={t(filter ? 'child.summary.emptyFilter' : 'child.emptyTimeline')}
+              />
             ) : (
-              [...detail.activities].reverse().map((activity) => (
+              [...activities].reverse().map((activity) => (
                 <ActivityCard
                   key={activity.id}
                   activity={activity}

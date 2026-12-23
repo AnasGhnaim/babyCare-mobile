@@ -238,7 +238,10 @@
       "milk": "حليب",
       "sleep": "نوم",
       "diapers": "حفاضات",
-      "meals": "وجبات"
+      "meals": "وجبات",
+      "filteredBy": "{{type}} فقط",
+      "showAll": "عرض الكل",
+      "emptyFilter": "لا توجد سجلات من هذا النوع في هذا اليوم"
     },
     "medicationsDue": "أدوية اليوم",
     "giveDose": "إعطاء جرعة",

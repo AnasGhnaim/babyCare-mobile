@@ -222,7 +222,10 @@
       "milk": "Milk",
       "sleep": "Sleep",
       "diapers": "Diapers",
-      "meals": "Meals"
+      "meals": "Meals",
+      "filteredBy": "{{type}} only",
+      "showAll": "Show all",
+      "emptyFilter": "Nothing of this kind that day"
     },
     "medicationsDue": "Medications today",
     "giveDose": "Give dose",
