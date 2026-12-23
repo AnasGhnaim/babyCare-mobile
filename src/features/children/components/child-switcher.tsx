@@ -4,7 +4,11 @@ import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
 import type { ParentChildItem } from '../types'
 
-/** Avatars to switch between children. Hidden when there is only one child. */
+/**
+ * Avatars to switch between children, like story highlights: a ring around each photo
+ * (brand color when selected) and the first name below. Hidden when there is only one child.
+ * The row bleeds to the screen edges (`-mx-5`) so it scrolls edge to edge.
+ */
 export function ChildSwitcher({
   list,
   selectedId,
@@ -16,7 +20,13 @@ export function ChildSwitcher({
 }) {
   if (list.length < 2) return null
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-3">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      // Without grow-0 the row stretches to fill the screen's free height.
+      className="-mx-5 grow-0"
+      contentContainerClassName="items-start gap-4 px-5"
+    >
       {list.map((child) => {
         const selected = child.id === selectedId
         return (
@@ -26,14 +36,30 @@ export function ChildSwitcher({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             accessibilityLabel={child.name}
-            className={cn('items-center gap-1 rounded-2xl px-2 py-2', selected && 'bg-primary-tint')}
+            className="w-20 items-center gap-1.5"
           >
-            <View className={cn('rounded-full border-2', selected ? 'border-primary' : 'border-transparent')}>
-              <Avatar name={child.name} uri={child.photoUrl} />
-            </View>
-            <Text variant="caption" tone={selected ? 'primary' : 'muted'} className={cn(selected && 'font-plex-semibold')}>
-              {child.name.split(' ')[0]}
-            </Text>
+            {({ pressed }) => (
+              <>
+                <View
+                  className={cn(
+                    'rounded-full',
+                    // Ring + gap is 5.5pt either way, so the photo doesn't shift when selected.
+                    selected ? 'border-[2.5px] border-primary p-[3px]' : 'border border-border p-[4.5px]',
+                    pressed && 'opacity-70',
+                  )}
+                >
+                  <Avatar name={child.name} uri={child.photoUrl} size="lg" />
+                </View>
+                <Text
+                  variant="caption"
+                  tone={selected ? 'primary' : 'default'}
+                  numberOfLines={1}
+                  className={cn('text-center', selected && 'font-plex-semibold')}
+                >
+                  {child.name.split(' ')[0]}
+                </Text>
+              </>
+            )}
           </Pressable>
         )
       })}
