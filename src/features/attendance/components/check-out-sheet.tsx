@@ -1,4 +1,3 @@
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet'
 import { useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -38,28 +37,45 @@ export function CheckOutSheet({ ref, child, onDone }: CheckOutSheetProps) {
   const pickups = collectors.data?.filter((c) => c.kind === 'PICKUP') ?? []
 
   return (
-    <Sheet ref={ref} title={t('attendance.whoCollected', { name: child?.name ?? '' })} onDismiss={() => setSelected(null)}>
-      <BottomSheetScrollView style={{ maxHeight: 380 }} contentContainerStyle={{ gap: 16 }}>
-        {collectors.isPending ? (
-          <SkeletonList count={2} />
-        ) : collectors.error ? (
-          <ErrorState error={collectors.error} onRetry={() => void collectors.refetch()} />
-        ) : (
-          <>
-            <Group title={t('attendance.guardians')} items={guardians} selected={selected} onSelect={setSelected} label={label} />
-            {pickups.length > 0 && (
-              <Group title={t('attendance.pickups')} items={pickups} selected={selected} onSelect={setSelected} label={label} />
-            )}
-          </>
-        )}
-      </BottomSheetScrollView>
-      <Button
-        label={t('attendance.confirmCheckOut')}
-        onPress={confirm}
-        disabled={!selected}
-        loading={checkOut.isPending}
-        fullWidth
-      />
+    <Sheet
+      ref={ref}
+      title={t('attendance.whoCollected', { name: child?.name ?? '' })}
+      onDismiss={() => setSelected(null)}
+      scrollable
+      footer={
+        <Button
+          label={t('attendance.confirmCheckOut')}
+          onPress={confirm}
+          disabled={!selected}
+          loading={checkOut.isPending}
+          fullWidth
+        />
+      }
+    >
+      {collectors.isPending ? (
+        <SkeletonList count={2} />
+      ) : collectors.error ? (
+        <ErrorState error={collectors.error} onRetry={() => void collectors.refetch()} />
+      ) : (
+        <>
+          <Group
+            title={t('attendance.guardians')}
+            items={guardians}
+            selected={selected}
+            onSelect={setSelected}
+            label={label}
+          />
+          {pickups.length > 0 && (
+            <Group
+              title={t('attendance.pickups')}
+              items={pickups}
+              selected={selected}
+              onSelect={setSelected}
+              label={label}
+            />
+          )}
+        </>
+      )}
     </Sheet>
   )
 }
