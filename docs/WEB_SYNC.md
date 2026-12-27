@@ -4,7 +4,28 @@ Changes made in `babycare-mobile` that the web (and later `babycare-api`) must m
 
 Already on the web (web README, "Synced from mobile (2026-12)"), so removed from here: the mobile error codes, typed activity payloads, hidden deleted activities, check-out by guardian name and "Collected by", the medication `note`, setting a guardian's relation, and the mobile demo data in the web seed.
 
-## Email sign-in in mobile (2026-12-08)
+## Child registration form (2026-12-27)
+
+New in mobile: the nursery's paper registration form, filled once per child by a guardian on their first sign-in. Until it is submitted, the parent app shows only the form. It can be read back afterwards in Settings under "Child registration information". **The API has no endpoint yet**, so mobile keeps submissions on the device through a mock (`src/features/registration/mock.ts`). Only `src/features/registration/api.ts` changes when the API adds one.
+
+**Proposed endpoints** (parent, for one of their children):
+- `GET /api/v1/parent/children/:childId/registration` returns the `ChildRegistration`, or 404 when none has been submitted.
+- `POST /api/v1/parent/children/:childId/registration` saves it once. A second submission gets 409; corrections go through the nursery.
+
+**`ChildRegistration`**, one per child and shared by every guardian. The schema is `src/features/registration/types.ts`. Text is trimmed, phones are E.164 and dates are `yyyy-MM-dd`.
+
+| Section | Fields |
+|---|---|
+| `child` | `firstName`, `fatherName`, `grandfatherName`, `familyName`, `nickname`?, `birthDate`, `birthPlace`, `nationality`, `idNumber` (national ID or passport) |
+| `health` | `hasConditions` (illnesses or food allergies), `conditions` (required if yes), `hasInsurance`, `insuranceCompany` (required if yes), `familySize`, `childOrder` (≤ familySize), `previousNursery`?, `traits`? (what makes the child special) |
+| `father`, `mother` | the four name parts, `birthDate`, `birthPlace`, `nationality`, `religion`, `idNumber`, `mobile` (Jordanian mobile), `workplace`?, `workPhone`?, `maritalStatus` (`MARRIED`/`DIVORCED`/`WIDOWED`/`SEPARATED`), `address`, `email`? |
+| `emergency` | `name`, `relation`, `phone` |
+| `declarations` | `medicalResponsibility`, `pickupPolicy`, `accurate` (all must be `true`), `signatureName` (the typed full name stands in for the signature) |
+| metadata | `childId`, `submittedAt` (UTC, the paper's "Date"), `submittedBy` (user id) |
+
+`?` marks an optional field: it may be empty, because "none" is a valid answer.
+
+**Web screens, suggested:** the child's page shows the registration read-only (the admin's copy of the paper form), with a "not submitted yet" state.
 
 Mobile now follows the web's email + password contract (web README §2, §3). What mobile decided where the web README is silent:
 

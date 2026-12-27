@@ -1,7 +1,7 @@
 const COUNTRY = '962'
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) digits → ASCII. */
-const toAsciiDigits = (value: string) =>
+export const toAsciiDigits = (value: string) =>
   value
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))

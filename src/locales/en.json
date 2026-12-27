@@ -95,7 +95,9 @@
     "passwordWeak": "Use at least one letter and one number",
     "passwordMismatch": "The passwords don't match",
     "invalid": "This value isn't valid.",
-    "unknownField": "This field isn't recognized."
+    "unknownField": "This field isn't recognized.",
+    "childOrder": "The order is larger than the number of family members",
+    "accept": "Please accept this declaration"
   },
   "roles": {
     "TEACHER": "Teacher",
@@ -475,5 +477,89 @@
     "noRoom": "No room yet",
     "empty": "Your nursery hasn’t added your profile yet.",
     "managedByNursery": "Your nursery keeps these details. Ask them to change anything."
+  },
+  "registration": {
+    "title": "Child registration",
+    "intro": "Complete {{name}}’s registration form once before you start. You can review it later in Settings.",
+    "stepOf": "Step {{current}} of {{total}}",
+    "steps": {
+      "child": "Child",
+      "health": "Health & family",
+      "father": "Father",
+      "mother": "Mother",
+      "emergency": "Emergency contact",
+      "review": "Review & sign"
+    },
+    "next": "Next",
+    "back": "Back",
+    "submit": "Submit form",
+    "edit": "Edit",
+    "optional": "optional",
+    "yes": "Yes",
+    "no": "No",
+    "notProvided": "—",
+    "submitted": "Registration form submitted",
+    "fields": {
+      "firstName": "First name",
+      "fatherName": "Father’s name",
+      "grandfatherName": "Grandfather’s name",
+      "familyName": "Family name",
+      "nickname": "Nickname",
+      "birthDate": "Date of birth",
+      "birthPlace": "Place of birth",
+      "nationality": "Nationality",
+      "idNumber": "National ID / passport number",
+      "hasConditions": "Does the child have any illnesses or food allergies?",
+      "conditions": "Describe them in detail",
+      "hasInsurance": "Does the child have medical insurance?",
+      "insuranceCompany": "Insurance company",
+      "familySize": "Family members",
+      "childOrder": "Child’s order among siblings",
+      "previousNursery": "Previous nursery",
+      "traits": "What makes the child special",
+      "religion": "Religion",
+      "mobile": "Mobile",
+      "workplace": "Place of work",
+      "workPhone": "Work phone",
+      "maritalStatus": "Marital status",
+      "address": "Current address",
+      "email": "Email",
+      "name": "Name",
+      "relation": "Relation",
+      "phone": "Phone",
+      "signatureName": "Full name (signature)",
+      "submittedAt": "Signed on"
+    },
+    "placeholders": {
+      "conditions": "e.g. peanut allergy",
+      "traits": "e.g. loves drawing, calms down with music",
+      "mobile": "079 123 4567",
+      "phone": "079 123 4567",
+      "relation": "e.g. Grandmother"
+    },
+    "marital": {
+      "MARRIED": "Married",
+      "DIVORCED": "Divorced",
+      "WIDOWED": "Widowed",
+      "SEPARATED": "Separated"
+    },
+    "emergencyHint": "Someone we call in an emergency if we can’t reach the parents.",
+    "declarationsTitle": "Declarations",
+    "declarations": {
+      "medicalResponsibility": "The child’s guardian is responsible for any harm from a medical condition that was not disclosed.",
+      "pickupPolicy": "If the parents must have someone else collect the child, I will tell the nursery in advance with that person’s full name. Otherwise the nursery bears no responsibility.",
+      "accurate": "I confirm that all the information above is correct and I take full responsibility for it."
+    },
+    "signatureHint": "Type your full name as your signature. Today’s date is recorded automatically.",
+    "info": {
+      "title": "Child registration information",
+      "empty": "No registration form has been submitted for this child yet.",
+      "submittedOn": "Submitted on {{date}}"
+    }
+  },
+  "dateInput": {
+    "day": "DD",
+    "month": "MM",
+    "year": "YYYY"
   }
 }
