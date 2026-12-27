@@ -8,12 +8,14 @@
 import type {
   ChildDayDto,
   ChildProfileDto,
+  ChildRegistrationDto,
   MedicationInputDto,
   MedicationViewDto,
   ParentChildItemDto,
   ParentViewsControllerDayParams,
   ParentViewsControllerPhotosParams,
   PhotoPageDto,
+  RegistrationInputDto,
   ReportDto
 } from '../model';
 
@@ -47,6 +49,25 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  options?: SecondParameter<typeof apiRequest<MedicationViewDto>>,) => {
       return apiRequest<MedicationViewDto>(
       {url: `/api/v1/parent/medications/${encodeURIComponent(String(id))}/revoke`, method: 'POST'
+    },
+      options);
+    }
+  export const parentRegistrationsControllerGet = (
+    id: string,
+ options?: SecondParameter<typeof apiRequest<ChildRegistrationDto>>,) => {
+      return apiRequest<ChildRegistrationDto>(
+      {url: `/api/v1/parent/children/${encodeURIComponent(String(id))}/registration`, method: 'GET'
+    },
+      options);
+    }
+  export const parentRegistrationsControllerSubmit = (
+    id: string,
+    registrationInputDto: RegistrationInputDto,
+ options?: SecondParameter<typeof apiRequest<ChildRegistrationDto>>,) => {
+      return apiRequest<ChildRegistrationDto>(
+      {url: `/api/v1/parent/children/${encodeURIComponent(String(id))}/registration`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: registrationInputDto
     },
       options);
     }
@@ -97,6 +118,8 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
   export type ParentMedicationsControllerListResult = NonNullable<Awaited<ReturnType<typeof parentMedicationsControllerList>>>
 export type ParentMedicationsControllerCreateResult = NonNullable<Awaited<ReturnType<typeof parentMedicationsControllerCreate>>>
 export type ParentMedicationsControllerRevokeResult = NonNullable<Awaited<ReturnType<typeof parentMedicationsControllerRevoke>>>
+export type ParentRegistrationsControllerGetResult = NonNullable<Awaited<ReturnType<typeof parentRegistrationsControllerGet>>>
+export type ParentRegistrationsControllerSubmitResult = NonNullable<Awaited<ReturnType<typeof parentRegistrationsControllerSubmit>>>
 export type ParentViewsControllerListChildrenResult = NonNullable<Awaited<ReturnType<typeof parentViewsControllerListChildren>>>
 export type ParentViewsControllerDayResult = NonNullable<Awaited<ReturnType<typeof parentViewsControllerDay>>>
 export type ParentViewsControllerPhotosResult = NonNullable<Awaited<ReturnType<typeof parentViewsControllerPhotos>>>

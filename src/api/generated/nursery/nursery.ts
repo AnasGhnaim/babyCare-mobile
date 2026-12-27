@@ -9,6 +9,7 @@ import type {
   ChildDto,
   ChildInputDto,
   ChildListItemDto,
+  ChildRegistrationDto,
   ChildrenControllerListParams,
   HomeSummary,
   MedicationAuthListItemDto,
@@ -21,7 +22,8 @@ import type {
   RestoreChildDto,
   Room,
   RoomInput,
-  RoomWithOccupancy
+  RoomWithOccupancy,
+  SetChildPhotoDto
 } from '../model';
 
 import { apiRequest } from '../../../lib/http';
@@ -148,6 +150,17 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const childrenControllerSetPhoto = (
+    id: string,
+    setChildPhotoDto: SetChildPhotoDto,
+ options?: SecondParameter<typeof apiRequest<ChildListItemDto>>,) => {
+      return apiRequest<ChildListItemDto>(
+      {url: `/api/v1/nursery/children/${encodeURIComponent(String(id))}/photo`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setChildPhotoDto
+    },
+      options);
+    }
   export const childrenControllerArchive = (
     id: string,
  options?: SecondParameter<typeof apiRequest<void>>,) => {
@@ -175,6 +188,14 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
     },
       options);
     }
+  export const nurseryRegistrationsControllerGet = (
+    id: string,
+ options?: SecondParameter<typeof apiRequest<ChildRegistrationDto>>,) => {
+      return apiRequest<ChildRegistrationDto>(
+      {url: `/api/v1/nursery/children/${encodeURIComponent(String(id))}/registration`, method: 'GET'
+    },
+      options);
+    }
   export const nurseryReportsControllerList = (
     id: string,
  options?: SecondParameter<typeof apiRequest<ReportDto[]>>,) => {
@@ -196,7 +217,9 @@ export type ChildrenControllerListResult = NonNullable<Awaited<ReturnType<typeof
 export type ChildrenControllerCreateResult = NonNullable<Awaited<ReturnType<typeof childrenControllerCreate>>>
 export type ChildrenControllerGetResult = NonNullable<Awaited<ReturnType<typeof childrenControllerGet>>>
 export type ChildrenControllerUpdateResult = NonNullable<Awaited<ReturnType<typeof childrenControllerUpdate>>>
+export type ChildrenControllerSetPhotoResult = NonNullable<Awaited<ReturnType<typeof childrenControllerSetPhoto>>>
 export type ChildrenControllerArchiveResult = NonNullable<Awaited<ReturnType<typeof childrenControllerArchive>>>
 export type ChildrenControllerRestoreResult = NonNullable<Awaited<ReturnType<typeof childrenControllerRestore>>>
 export type NurseryMedicationsControllerListResult = NonNullable<Awaited<ReturnType<typeof nurseryMedicationsControllerList>>>
+export type NurseryRegistrationsControllerGetResult = NonNullable<Awaited<ReturnType<typeof nurseryRegistrationsControllerGet>>>
 export type NurseryReportsControllerListResult = NonNullable<Awaited<ReturnType<typeof nurseryReportsControllerList>>>

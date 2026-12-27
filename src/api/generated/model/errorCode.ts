@@ -52,4 +52,5 @@ export const ErrorCode = {
   resetLinkInvalid: 'resetLinkInvalid',
   invitationInvalid: 'invitationInvalid',
   fileInvalid: 'fileInvalid',
+  registrationSubmitted: 'registrationSubmitted',
 } as const;

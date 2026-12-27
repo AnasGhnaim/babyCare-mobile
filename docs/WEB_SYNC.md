@@ -6,11 +6,14 @@ Already on the web (web README, "Synced from mobile (2026-12)"), so removed from
 
 ## Child registration form (2026-12-27)
 
-New in mobile: the nursery's paper registration form, filled once per child by a guardian on their first sign-in. Until it is submitted, the parent app shows only the form. It can be read back afterwards in Settings under "Child registration information". **The API has no endpoint yet**, so mobile keeps submissions on the device through a mock (`src/features/registration/mock.ts`). Only `src/features/registration/api.ts` changes when the API adds one.
+New in mobile: the nursery's paper registration form, filled once per child by a guardian on their first sign-in. Until it is submitted, the parent app shows only the form. It can be read back afterwards in Settings under "Child registration information". The API has the endpoints (babycare-api `registrations` module) and mobile calls them from `src/features/registration/api.ts`.
 
-**Proposed endpoints** (parent, for one of their children):
-- `GET /api/v1/parent/children/:childId/registration` returns the `ChildRegistration`, or 404 when none has been submitted.
-- `POST /api/v1/parent/children/:childId/registration` saves it once. A second submission gets 409; corrections go through the nursery.
+**Endpoints:**
+- `GET /api/v1/parent/children/:childId/registration` returns the `ChildRegistration`, or 404 `notFound` when none has been submitted.
+- `POST /api/v1/parent/children/:childId/registration` saves it once. A second submission gets 409 `registrationSubmitted` (a new error code for both apps); corrections go through the nursery.
+- `GET /api/v1/nursery/children/:childId/registration` is the admin's read-only copy for the web (404 `notFound` until submitted). Each read is audited.
+
+On the wire `familySize` and `childOrder` are integers, and the response adds `submittedByName`.
 
 **`ChildRegistration`**, one per child and shared by every guardian. The schema is `src/features/registration/types.ts`. Text is trimmed, phones are E.164 and dates are `yyyy-MM-dd`.
 

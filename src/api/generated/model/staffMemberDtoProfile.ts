@@ -5,6 +5,7 @@
  * Backend for the BabyCare web dashboard and mobile app.
  * OpenAPI spec version: 1.0
  */
+import type { StaffMemberDtoProfileDegreeFile } from './staffMemberDtoProfileDegreeFile';
 
 /**
  * @nullable
@@ -18,7 +19,7 @@ export type StaffMemberDtoProfile = {
   birthDate: string;
   degree: string;
   /** @nullable */
-  degreeFile: null;
+  degreeFile: StaffMemberDtoProfileDegreeFile;
   address: string;
   medicalNotes: string;
   /**

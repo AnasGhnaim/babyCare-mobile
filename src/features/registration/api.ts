@@ -1,45 +1,55 @@
+import {
+  parentRegistrationsControllerGet,
+  parentRegistrationsControllerSubmit,
+} from '@/api/generated/parent/parent'
+import type { ChildRegistrationDto } from '@/api/generated/model'
 import { ApiError } from '@/lib/api-error'
-import { toE164 } from '@/lib/phone'
-import { delay, readRegistration, writeRegistration } from './mock'
-import { registrationSchema, type ChildRegistration, type ParentInfo, type RegistrationForm } from './types'
+import { registrationSchema, type ChildRegistration, type RegistrationForm } from './types'
 
 /*
- * Mock service until babycare-api has these endpoints. Proposed contract (docs/WEB_SYNC.md):
- *   GET  /api/v1/parent/children/:childId/registration  → ChildRegistration | 404
- *   POST /api/v1/parent/children/:childId/registration  → ChildRegistration (once; 409 after)
- * Switching to the real API is a change in this file only.
+ * One registration per child, shared by every guardian (babycare-api registrations module):
+ *   GET  /api/v1/parent/children/:id/registration  → ChildRegistration | 404 notFound
+ *   POST /api/v1/parent/children/:id/registration  → ChildRegistration (once; 409 registrationSubmitted after)
+ * The API stores phones as E.164 and sends the family counts as integers; the form keeps them as text.
  */
+
+function fromDto(dto: ChildRegistrationDto): ChildRegistration {
+  return {
+    ...dto,
+    health: { ...dto.health, familySize: String(dto.health.familySize), childOrder: String(dto.health.childOrder) },
+  }
+}
 
 /** The child's submitted registration, or null when none has been submitted yet. */
 export async function getRegistration(childId: string): Promise<ChildRegistration | null> {
-  await delay(200)
-  return readRegistration(childId)
+  try {
+    return fromDto(await parentRegistrationsControllerGet(childId))
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404 && error.code === 'notFound') return null
+    throw error
+  }
 }
 
-const withE164 = (p: ParentInfo): ParentInfo => ({ ...p, mobile: toE164(p.mobile), workPhone: toE164(p.workPhone) })
-
-/** Submits the whole form for one child. Phones are stored as E.164. */
-export async function submitRegistration(
-  childId: string,
-  form: RegistrationForm,
-  userId: string,
-): Promise<ChildRegistration> {
+/** Submits the whole form for one child. Validated here first, so field errors show without a round trip. */
+export async function submitRegistration(childId: string, form: RegistrationForm): Promise<ChildRegistration> {
   const parsed = registrationSchema.safeParse(form)
   if (!parsed.success) {
     const fields = Object.fromEntries(parsed.error.issues.map((i) => [i.path.join('.'), i.message]))
     throw new ApiError('validation', 400, fields)
   }
-  await delay()
   const values = parsed.data
-  const registration: ChildRegistration = {
+  const dto = await parentRegistrationsControllerSubmit(childId, {
     ...values,
-    father: withE164(values.father),
-    mother: withE164(values.mother),
-    emergency: { ...values.emergency, phone: toE164(values.emergency.phone) },
-    childId,
-    submittedAt: new Date().toISOString(),
-    submittedBy: userId,
-  }
-  writeRegistration(registration)
-  return registration
+    health: {
+      ...values.health,
+      hasConditions: values.health.hasConditions!,
+      hasInsurance: values.health.hasInsurance!,
+      familySize: Number(values.health.familySize),
+      childOrder: Number(values.health.childOrder),
+    },
+    father: { ...values.father, maritalStatus: values.father.maritalStatus! },
+    mother: { ...values.mother, maritalStatus: values.mother.maritalStatus! },
+    declarations: { ...values.declarations, medicalResponsibility: true, pickupPolicy: true, accurate: true },
+  })
+  return fromDto(dto)
 }

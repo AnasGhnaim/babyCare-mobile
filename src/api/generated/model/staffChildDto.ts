@@ -12,7 +12,7 @@ export interface StaffChildDto {
   childId: string;
   name: string;
   /** @nullable */
-  photoUrl: null;
+  photoUrl: string | null;
   roomName: string;
   kind: StaffChildDtoKind;
 }

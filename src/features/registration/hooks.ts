@@ -1,6 +1,7 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useMyChildren, parentKey } from '@/features/children/parent-hooks'
+import { ApiError } from '@/lib/api-error'
 import { notifyError, notifySuccess } from '@/lib/feedback'
 import { storage } from '@/lib/storage'
 import * as api from './api'
@@ -45,14 +46,21 @@ export function useSubmitRegistration() {
   const client = useQueryClient()
   const { t } = useTranslation()
   return useMutation({
-    mutationFn: ({ childId, form, userId }: { childId: string; form: RegistrationForm; userId: string }) =>
-      api.submitRegistration(childId, form, userId),
+    mutationFn: ({ childId, form }: { childId: string; form: RegistrationForm }) =>
+      api.submitRegistration(childId, form),
     onSuccess: (registration) => {
       clearDraft(registration.childId)
       client.setQueryData(registrationKey(registration.childId), registration)
       notifySuccess(t('registration.submitted'))
     },
-    onError: notifyError,
+    onError: (error, { childId }) => {
+      // Another guardian sent it first: theirs is the child's form, so load it and open the app.
+      if (error instanceof ApiError && error.code === 'registrationSubmitted') {
+        clearDraft(childId)
+        void client.invalidateQueries({ queryKey: registrationKey(childId) })
+      }
+      notifyError(error)
+    },
   })
 }
 

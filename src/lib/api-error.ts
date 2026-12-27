@@ -44,6 +44,7 @@ export const API_ERROR_CODES = [
   'resetLinkInvalid',
   'invitationInvalid',
   'fileInvalid',
+  'registrationSubmitted',
 ] as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]

@@ -69,7 +69,8 @@
     "tooManyAttempts": "Too many attempts. Wait a moment and try again.",
     "resetLinkInvalid": "This reset link is invalid or has expired. Request a new one.",
     "invitationInvalid": "This invitation link is invalid. Ask for a new one.",
-    "fileInvalid": "This file can't be used. Check its type and size."
+    "fileInvalid": "This file can't be used. Check its type and size.",
+    "registrationSubmitted": "This child's registration form has already been submitted."
   },
   "validation": {
     "phone": "Enter a valid Jordanian mobile number, e.g. 79 123 4567",

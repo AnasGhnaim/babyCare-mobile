@@ -3172,6 +3172,203 @@
         ]
       }
     },
+    "/api/v1/files/uploads": {
+      "post": {
+        "operationId": "FilesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Presigned PUT. Send headers with the bytes within 10 minutes. Logos go to the brand bucket.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the request was unreadable or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account or this app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/api/v1/files/{id}/complete": {
+      "post": {
+        "operationId": "FilesController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file is READY. A second call returns the same file without processing it again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompleteResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the request was unreadable or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account or this app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "files"
+        ]
+      }
+    },
     "/api/v1/nursery/children": {
       "get": {
         "operationId": "ChildrenController_list",
@@ -3272,7 +3469,7 @@
         },
         "responses": {
           "201": {
-            "description": "The enrolled child. photoUrl is null until file uploads exist.",
+            "description": "The enrolled child. photoUrl stays null until a profile photo is attached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3471,6 +3668,124 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChildDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the request was unreadable or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account or this app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "nursery"
+        ]
+      }
+    },
+    "/api/v1/nursery/children/{id}/photo": {
+      "put": {
+        "operationId": "ChildrenController_setPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetChildPhotoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The child after the profile photo is set or cleared. Same shape as GET.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildListItemDto"
                 }
               }
             }
@@ -6971,6 +7286,278 @@
         ]
       }
     },
+    "/api/v1/parent/children/{id}/registration": {
+      "get": {
+        "operationId": "ParentRegistrationsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildRegistrationDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account or this app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "parent"
+        ]
+      },
+      "post": {
+        "operationId": "ParentRegistrationsController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildRegistrationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed, or the request was unreadable or too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account or this app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "parent"
+        ]
+      }
+    },
+    "/api/v1/nursery/children/{id}/registration": {
+      "get": {
+        "operationId": "NurseryRegistrationsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildRegistrationDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed for this account or this app",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "nursery"
+        ]
+      }
+    },
     "/api/v1/nursery/staff": {
       "get": {
         "operationId": "StaffController_list",
@@ -8470,203 +9057,6 @@
         ]
       }
     },
-    "/api/v1/files/uploads": {
-      "post": {
-        "operationId": "FilesController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UploadInputDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Presigned PUT. Send headers with the bytes within 10 minutes. Logos go to the brand bucket.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UploadResultDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, or the request was unreadable or too large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed for this account or this app",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflicts with the current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Request body too large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many attempts",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session": []
-          }
-        ],
-        "tags": [
-          "files"
-        ]
-      }
-    },
-    "/api/v1/files/{id}/complete": {
-      "post": {
-        "operationId": "FilesController_complete",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The file is READY. A second call returns the same file without processing it again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CompleteResultDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation failed, or the request was unreadable or too large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Not allowed for this account or this app",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many attempts",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "session": []
-          }
-        ],
-        "tags": [
-          "files"
-        ]
-      }
-    },
     "/api/v1/me/notifications": {
       "get": {
         "operationId": "NotificationsController_list",
@@ -9866,7 +10256,6 @@
           "phone",
           "city",
           "address",
-          "logoFileId",
           "primaryColor",
           "accentColor",
           "planId",
@@ -10201,7 +10590,6 @@
           }
         },
         "required": [
-          "logoFileId",
           "primaryColor",
           "accentColor"
         ],
@@ -11637,6 +12025,14 @@
                     "payload": {
                       "type": "object",
                       "properties": {
+                        "photoFileIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
+                        },
                         "photoUrls": {
                           "type": "array",
                           "items": {
@@ -11651,6 +12047,7 @@
                         }
                       },
                       "required": [
+                        "photoFileIds",
                         "photoUrls"
                       ]
                     },
@@ -11736,6 +12133,99 @@
           "recentActivities",
           "pendingInvitations",
           "subscription"
+        ]
+      },
+      "UploadInputDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "LOGO",
+              "DEGREE",
+              "CHILD_PHOTO",
+              "ACTIVITY_PHOTO"
+            ]
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "purpose",
+          "contentType",
+          "size"
+        ],
+        "additionalProperties": false
+      },
+      "UploadResultDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "headers": {
+            "type": "object",
+            "properties": {
+              "Content-Type": {
+                "type": "string"
+              },
+              "Content-Length": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "Content-Type",
+              "Content-Length"
+            ]
+          }
+        },
+        "required": [
+          "fileId",
+          "uploadUrl",
+          "headers"
+        ]
+      },
+      "CompleteResultDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          }
+        },
+        "required": [
+          "fileId",
+          "url",
+          "thumbnailUrl"
         ]
       },
       "ChildListItemDto": {
@@ -11917,6 +12407,21 @@
           "photoUrl",
           "archivedAt"
         ]
+      },
+      "SetChildPhotoDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "additionalProperties": false
       },
       "RestoreChildDto": {
         "type": "object",
@@ -13777,6 +14282,14 @@
           "payload": {
             "type": "object",
             "properties": {
+              "photoFileIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
               "photoUrls": {
                 "type": "array",
                 "items": {
@@ -13791,6 +14304,7 @@
               }
             },
             "required": [
+              "photoFileIds",
               "photoUrls"
             ]
           },
@@ -14518,6 +15032,14 @@
           "payload": {
             "type": "object",
             "properties": {
+              "photoFileIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                }
+              },
               "photoUrls": {
                 "type": "array",
                 "items": {
@@ -14532,6 +15054,7 @@
               }
             },
             "required": [
+              "photoFileIds",
               "photoUrls"
             ]
           }
@@ -14787,6 +15310,715 @@
           "approvedByName"
         ]
       },
+      "ChildRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "submittedBy": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "submittedByName": {
+            "type": "string"
+          },
+          "child": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "fatherName": {
+                "type": "string"
+              },
+              "grandfatherName": {
+                "type": "string"
+              },
+              "familyName": {
+                "type": "string"
+              },
+              "nickname": {
+                "type": "string"
+              },
+              "birthDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "birthPlace": {
+                "type": "string"
+              },
+              "nationality": {
+                "type": "string"
+              },
+              "idNumber": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "firstName",
+              "fatherName",
+              "grandfatherName",
+              "familyName",
+              "nickname",
+              "birthDate",
+              "birthPlace",
+              "nationality",
+              "idNumber"
+            ]
+          },
+          "health": {
+            "type": "object",
+            "properties": {
+              "hasConditions": {
+                "type": "boolean"
+              },
+              "conditions": {
+                "type": "string"
+              },
+              "hasInsurance": {
+                "type": "boolean"
+              },
+              "insuranceCompany": {
+                "type": "string"
+              },
+              "familySize": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "childOrder": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "previousNursery": {
+                "type": "string"
+              },
+              "traits": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "hasConditions",
+              "conditions",
+              "hasInsurance",
+              "insuranceCompany",
+              "familySize",
+              "childOrder",
+              "previousNursery",
+              "traits"
+            ]
+          },
+          "father": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "fatherName": {
+                "type": "string"
+              },
+              "grandfatherName": {
+                "type": "string"
+              },
+              "familyName": {
+                "type": "string"
+              },
+              "birthDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "birthPlace": {
+                "type": "string"
+              },
+              "nationality": {
+                "type": "string"
+              },
+              "religion": {
+                "type": "string"
+              },
+              "idNumber": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "string"
+              },
+              "workplace": {
+                "type": "string"
+              },
+              "workPhone": {
+                "type": "string"
+              },
+              "maritalStatus": {
+                "type": "string",
+                "enum": [
+                  "MARRIED",
+                  "DIVORCED",
+                  "WIDOWED",
+                  "SEPARATED"
+                ]
+              },
+              "address": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "firstName",
+              "fatherName",
+              "grandfatherName",
+              "familyName",
+              "birthDate",
+              "birthPlace",
+              "nationality",
+              "religion",
+              "idNumber",
+              "mobile",
+              "workplace",
+              "workPhone",
+              "maritalStatus",
+              "address",
+              "email"
+            ]
+          },
+          "mother": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string"
+              },
+              "fatherName": {
+                "type": "string"
+              },
+              "grandfatherName": {
+                "type": "string"
+              },
+              "familyName": {
+                "type": "string"
+              },
+              "birthDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "birthPlace": {
+                "type": "string"
+              },
+              "nationality": {
+                "type": "string"
+              },
+              "religion": {
+                "type": "string"
+              },
+              "idNumber": {
+                "type": "string"
+              },
+              "mobile": {
+                "type": "string"
+              },
+              "workplace": {
+                "type": "string"
+              },
+              "workPhone": {
+                "type": "string"
+              },
+              "maritalStatus": {
+                "type": "string",
+                "enum": [
+                  "MARRIED",
+                  "DIVORCED",
+                  "WIDOWED",
+                  "SEPARATED"
+                ]
+              },
+              "address": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "firstName",
+              "fatherName",
+              "grandfatherName",
+              "familyName",
+              "birthDate",
+              "birthPlace",
+              "nationality",
+              "religion",
+              "idNumber",
+              "mobile",
+              "workplace",
+              "workPhone",
+              "maritalStatus",
+              "address",
+              "email"
+            ]
+          },
+          "emergency": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "relation",
+              "phone"
+            ]
+          },
+          "declarations": {
+            "type": "object",
+            "properties": {
+              "medicalResponsibility": {
+                "type": "boolean"
+              },
+              "pickupPolicy": {
+                "type": "boolean"
+              },
+              "accurate": {
+                "type": "boolean"
+              },
+              "signatureName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "medicalResponsibility",
+              "pickupPolicy",
+              "accurate",
+              "signatureName"
+            ]
+          }
+        },
+        "required": [
+          "childId",
+          "submittedAt",
+          "submittedBy",
+          "submittedByName",
+          "child",
+          "health",
+          "father",
+          "mother",
+          "emergency",
+          "declarations"
+        ]
+      },
+      "RegistrationInputDto": {
+        "type": "object",
+        "properties": {
+          "child": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "fatherName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "grandfatherName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "familyName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "nickname": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "birthDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "birthPlace": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "nationality": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "idNumber": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              }
+            },
+            "required": [
+              "firstName",
+              "fatherName",
+              "grandfatherName",
+              "familyName",
+              "nickname",
+              "birthDate",
+              "birthPlace",
+              "nationality",
+              "idNumber"
+            ],
+            "additionalProperties": false
+          },
+          "health": {
+            "type": "object",
+            "properties": {
+              "hasConditions": {
+                "type": "boolean"
+              },
+              "conditions": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "hasInsurance": {
+                "type": "boolean"
+              },
+              "insuranceCompany": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "familySize": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "childOrder": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 30
+              },
+              "previousNursery": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "traits": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "hasConditions",
+              "conditions",
+              "hasInsurance",
+              "insuranceCompany",
+              "familySize",
+              "childOrder",
+              "previousNursery",
+              "traits"
+            ],
+            "additionalProperties": false
+          },
+          "father": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "fatherName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "grandfatherName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "familyName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "birthDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "birthPlace": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "nationality": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "religion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "idNumber": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "mobile": {
+                "type": "string"
+              },
+              "workplace": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "workPhone": {
+                "type": "string"
+              },
+              "maritalStatus": {
+                "type": "string",
+                "enum": [
+                  "MARRIED",
+                  "DIVORCED",
+                  "WIDOWED",
+                  "SEPARATED"
+                ]
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      ""
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 254
+                  }
+                ]
+              }
+            },
+            "required": [
+              "firstName",
+              "fatherName",
+              "grandfatherName",
+              "familyName",
+              "birthDate",
+              "birthPlace",
+              "nationality",
+              "religion",
+              "idNumber",
+              "mobile",
+              "workplace",
+              "workPhone",
+              "maritalStatus",
+              "address",
+              "email"
+            ],
+            "additionalProperties": false
+          },
+          "mother": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "fatherName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "grandfatherName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "familyName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "birthDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "birthPlace": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "nationality": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "religion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "idNumber": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "mobile": {
+                "type": "string"
+              },
+              "workplace": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "workPhone": {
+                "type": "string"
+              },
+              "maritalStatus": {
+                "type": "string",
+                "enum": [
+                  "MARRIED",
+                  "DIVORCED",
+                  "WIDOWED",
+                  "SEPARATED"
+                ]
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      ""
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "maxLength": 254
+                  }
+                ]
+              }
+            },
+            "required": [
+              "firstName",
+              "fatherName",
+              "grandfatherName",
+              "familyName",
+              "birthDate",
+              "birthPlace",
+              "nationality",
+              "religion",
+              "idNumber",
+              "mobile",
+              "workplace",
+              "workPhone",
+              "maritalStatus",
+              "address",
+              "email"
+            ],
+            "additionalProperties": false
+          },
+          "emergency": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "relation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "phone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "relation",
+              "phone"
+            ],
+            "additionalProperties": false
+          },
+          "declarations": {
+            "type": "object",
+            "properties": {
+              "medicalResponsibility": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "pickupPolicy": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "accurate": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "signatureName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            },
+            "required": [
+              "medicalResponsibility",
+              "pickupPolicy",
+              "accurate",
+              "signatureName"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "child",
+          "health",
+          "father",
+          "mother",
+          "emergency",
+          "declarations"
+        ],
+        "additionalProperties": false
+      },
       "StaffMemberDto": {
         "type": "object",
         "properties": {
@@ -14877,7 +16109,30 @@
                 "type": "string"
               },
               "degreeFile": {
-                "type": "null"
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "size",
+                  "type",
+                  "url"
+                ],
+                "nullable": true
               },
               "address": {
                 "type": "string"
@@ -15003,7 +16258,8 @@
             "type": "string"
           },
           "photoUrl": {
-            "type": "null"
+            "type": "string",
+            "nullable": true
           },
           "roomName": {
             "type": "string"
@@ -15078,6 +16334,12 @@
               "PRIMARY",
               "BACKUP"
             ]
+          },
+          "degreeFileId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
           },
           "email": {
             "type": "string",
@@ -15167,6 +16429,12 @@
               "PRIMARY",
               "BACKUP"
             ]
+          },
+          "degreeFileId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "nullable": true
           }
         },
         "required": [
@@ -16005,8 +17273,7 @@
                       "photoUrls": {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         }
                       },
                       "caption": {
@@ -16014,10 +17281,19 @@
                       },
                       "note": {
                         "type": "string"
+                      },
+                      "photoFileIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
                       }
                     },
                     "required": [
-                      "photoUrls"
+                      "photoUrls",
+                      "photoFileIds"
                     ]
                   }
                 },
@@ -16709,8 +17985,7 @@
                       "photoUrls": {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         }
                       },
                       "caption": {
@@ -16718,10 +17993,19 @@
                       },
                       "note": {
                         "type": "string"
+                      },
+                      "photoFileIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
                       }
                     },
                     "required": [
-                      "photoUrls"
+                      "photoUrls",
+                      "photoFileIds"
                     ]
                   }
                 },
@@ -17606,8 +18890,7 @@
                         "photoUrls": {
                           "type": "array",
                           "items": {
-                            "type": "string",
-                            "nullable": true
+                            "type": "string"
                           }
                         },
                         "caption": {
@@ -17615,10 +18898,19 @@
                         },
                         "note": {
                           "type": "string"
+                        },
+                        "photoFileIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          }
                         }
                       },
                       "required": [
-                        "photoUrls"
+                        "photoUrls",
+                        "photoFileIds"
                       ]
                     }
                   },
@@ -18348,8 +19640,7 @@
                       "photoUrls": {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         }
                       },
                       "caption": {
@@ -18357,10 +19648,19 @@
                       },
                       "note": {
                         "type": "string"
+                      },
+                      "photoFileIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
                       }
                     },
                     "required": [
-                      "photoUrls"
+                      "photoUrls",
+                      "photoFileIds"
                     ]
                   }
                 },
@@ -19288,8 +20588,7 @@
                         "photoUrls": {
                           "type": "array",
                           "items": {
-                            "type": "string",
-                            "nullable": true
+                            "type": "string"
                           }
                         },
                         "caption": {
@@ -20030,8 +21329,7 @@
                       "photoUrls": {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "nullable": true
+                          "type": "string"
                         }
                       },
                       "caption": {
@@ -20085,8 +21383,7 @@
               "type": "object",
               "properties": {
                 "url": {
-                  "type": "string",
-                  "nullable": true
+                  "type": "string"
                 },
                 "activityId": {
                   "type": "string",
@@ -20339,99 +21636,6 @@
           "pdfUrl"
         ]
       },
-      "UploadInputDto": {
-        "type": "object",
-        "properties": {
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "LOGO",
-              "DEGREE",
-              "CHILD_PHOTO",
-              "ACTIVITY_PHOTO"
-            ]
-          },
-          "contentType": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "size": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 10485760
-          },
-          "childId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          }
-        },
-        "required": [
-          "purpose",
-          "contentType",
-          "size"
-        ],
-        "additionalProperties": false
-      },
-      "UploadResultDto": {
-        "type": "object",
-        "properties": {
-          "fileId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "uploadUrl": {
-            "type": "string",
-            "format": "uri"
-          },
-          "headers": {
-            "type": "object",
-            "properties": {
-              "Content-Type": {
-                "type": "string"
-              },
-              "Content-Length": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "Content-Type",
-              "Content-Length"
-            ]
-          }
-        },
-        "required": [
-          "fileId",
-          "uploadUrl",
-          "headers"
-        ]
-      },
-      "CompleteResultDto": {
-        "type": "object",
-        "properties": {
-          "fileId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "thumbnailUrl": {
-            "type": "string",
-            "format": "uri",
-            "nullable": true
-          }
-        },
-        "required": [
-          "fileId",
-          "url",
-          "thumbnailUrl"
-        ]
-      },
       "AppNotificationDto": {
         "type": "object",
         "properties": {
@@ -20629,7 +21833,8 @@
           "tooManyAttempts",
           "resetLinkInvalid",
           "invitationInvalid",
-          "fileInvalid"
+          "fileInvalid",
+          "registrationSubmitted"
         ]
       },
       "ErrorResponse": {

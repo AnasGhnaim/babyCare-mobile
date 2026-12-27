@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Screen } from '@/components/ui/screen'
 import { Text } from '@/components/ui/text'
 import { LanguageSwitch } from '@/features/auth/components/language-switch'
-import { useAuthGate, useSignOut } from '@/features/auth/hooks'
+import { useSignOut } from '@/features/auth/hooks'
 import type { ParentChildItem } from '@/features/children/types'
 import { loadDraft, saveDraft, useSubmitRegistration } from '../hooks'
 import { emptyRegistration, registrationSchema, STEP_SECTION, STEPS, type RegistrationForm } from '../types'
@@ -26,7 +26,6 @@ type Output = z.output<typeof registrationSchema>
  */
 export function RegistrationWizard({ child }: { child: ParentChildItem }) {
   const { t } = useTranslation()
-  const { me } = useAuthGate()
   const signOut = useSignOut()
   const submit = useSubmitRegistration()
   const [draft] = useState(() => loadDraft(child.id))
@@ -74,9 +73,8 @@ export function RegistrationWizard({ child }: { child: ParentChildItem }) {
   }
   const send = () =>
     void form.handleSubmit((values) => {
-      if (!me) return
       clearTimeout(draftTimer.current)
-      submit.mutate({ childId: child.id, form: values, userId: me.user.id })
+      submit.mutate({ childId: child.id, form: values })
     }, onInvalid)()
 
   const footer = (

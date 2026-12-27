@@ -258,7 +258,7 @@ export type ChildDayDtoActivitiesItem = {
   editable: boolean;
   type: 'PHOTO';
   payload: {
-  photoUrls: (string | null)[];
+  photoUrls: string[];
   caption?: string;
   note?: string;
 };
