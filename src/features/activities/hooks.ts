@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppState } from 'react-native'
 import { teacherKey } from '@/features/children/hooks'
-import { notifyError, notifySuccess } from '@/lib/feedback'
+import { notifySuccess } from '@/lib/feedback'
+import { notifyActivityError } from './errors'
 import * as api from './api'
 import type { ActivityInput } from './input'
 import { flushActivityQueue, setQueueListener } from './queue'
@@ -14,7 +15,7 @@ function useActivityMutation<V>(mutationFn: (vars: V) => Promise<unknown>, succe
   return useMutation({
     mutationFn,
     onSuccess: () => notifySuccess(t(successKey as never)),
-    onError: notifyError,
+    onError: notifyActivityError,
     onSettled: () => client.invalidateQueries({ queryKey: teacherKey }),
   })
 }

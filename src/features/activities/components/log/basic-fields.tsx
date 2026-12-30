@@ -9,6 +9,7 @@ import { formatNumber } from '@/lib/format'
 import { useLocale } from '@/lib/use-locale'
 import { TimeField } from './time-field'
 import type { LogValues } from './values'
+import { serverNow } from '@/lib/server-time'
 
 const MILK_TYPES = ['FORMULA', 'BREAST', 'MIXED'] as const
 const DIAPER_KINDS = ['WET', 'DIRTY', 'BOTH', 'DRY'] as const
@@ -76,7 +77,7 @@ export function SleepFields({ timeZone, editing }: { timeZone: string; editing: 
       <Chip
         label={t('log.sleep.alreadyAwake')}
         selected={!!endedAt}
-        onPress={() => setValue('endedAt', endedAt ? null : new Date().toISOString())}
+        onPress={() => setValue('endedAt', endedAt ? null : serverNow().toISOString())}
         className="self-start"
       />
       {endedAt && (

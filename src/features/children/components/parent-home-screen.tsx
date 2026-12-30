@@ -16,6 +16,7 @@ import { useChildDay, useSelectedChild } from '../parent-hooks'
 import { ChildSwitcher } from './child-switcher'
 import { DayNav } from './day-nav'
 import { PresenceCard } from './presence-card'
+import { serverNow } from '@/lib/server-time'
 
 /** Parent home: who, where, and the day so far. Refreshes every 30 s while showing today. */
 export function ParentHomeScreen() {
@@ -57,7 +58,7 @@ export function ParentHomeScreen() {
 
   const timeZone = child.timezone
   const firstName = (name: string) => name.split(' ')[0] ?? name
-  const greeting = hourInZone(new Date(), timeZone) < 12 ? 'greeting.morning' : 'greeting.afternoon'
+  const greeting = hourInZone(serverNow(), timeZone) < 12 ? 'greeting.morning' : 'greeting.afternoon'
   const data = query.data
   const activities = filter ? (data?.activities ?? []).filter((a) => a.type === filter) : (data?.activities ?? [])
 

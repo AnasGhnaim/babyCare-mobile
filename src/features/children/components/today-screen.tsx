@@ -21,6 +21,7 @@ import { ChildCard } from './child-card'
 import { ChildFilters } from './child-filters'
 import { QuickActionsSheet } from './quick-actions-sheet'
 import { TodayCounters } from './today-counters'
+import { serverNow } from '@/lib/server-time'
 
 export function TodayScreen() {
   const colors = useBrandColors()
@@ -46,7 +47,7 @@ export function TodayScreen() {
   }, [inScope])
 
   const name = me?.user?.name.split(' ')[0] ?? ''
-  const greeting = hourInZone(new Date(), timeZone) < 12 ? 'greeting.morning' : 'greeting.afternoon'
+  const greeting = hourInZone(serverNow(), timeZone) < 12 ? 'greeting.morning' : 'greeting.afternoon'
 
   const header = (
     <View className="gap-4 pb-2">

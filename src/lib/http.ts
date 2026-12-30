@@ -1,5 +1,6 @@
-import axios, { isAxiosError, type AxiosRequestConfig } from 'axios'
+import axios, { isAxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { ApiError, isApiErrorCode, type ApiErrorCode } from './api-error'
+import { noteServerDate } from './server-time'
 import { tokenStorage } from './storage'
 
 /**
@@ -8,11 +9,21 @@ import { tokenStorage } from './storage'
  */
 export const http = axios.create({ baseURL: process.env.EXPO_PUBLIC_API_URL, timeout: 15_000 })
 
+/** When each request left, to read the server clock from its response (lib/server-time). */
+const sentAt = new WeakMap<object, number>()
+
 http.interceptors.request.use((config) => {
   const token = tokenStorage.get()
   if (token) config.headers.Authorization = `Bearer ${token}`
+  sentAt.set(config, Date.now())
   return config
 })
+
+function noteClock(response: AxiosResponse | undefined) {
+  if (!response) return
+  const sent = sentAt.get(response.config)
+  if (sent !== undefined) noteServerDate(response.headers.date, sent, Date.now())
+}
 
 /** The body's `code` wins. A 404 is not `notFound` unless the body says so. */
 function codeOf(data: unknown): ApiErrorCode {
@@ -28,12 +39,19 @@ function fieldsOf(data: unknown): Record<string, string> | undefined {
   return entries.length ? Object.fromEntries(entries) : undefined
 }
 
-http.interceptors.response.use(undefined, (error: unknown) => {
-  if (!isAxiosError(error)) throw error
-  if (!error.response) throw new ApiError('network')
-  const data: unknown = error.response.data
-  throw new ApiError(codeOf(data), error.response.status, fieldsOf(data))
-})
+http.interceptors.response.use(
+  (response) => {
+    noteClock(response)
+    return response
+  },
+  (error: unknown) => {
+    if (!isAxiosError(error)) throw error
+    noteClock(error.response)
+    if (!error.response) throw new ApiError('network')
+    const data: unknown = error.response.data
+    throw new ApiError(codeOf(data), error.response.status, fieldsOf(data))
+  },
+)
 
 /** Orval mutator. Resolves to the response body; failures reject with ApiError. */
 export function apiRequest<T>(config: AxiosRequestConfig, options?: AxiosRequestConfig): Promise<T> {

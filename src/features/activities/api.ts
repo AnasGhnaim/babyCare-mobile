@@ -18,6 +18,7 @@ import {
 } from './queue'
 import { deleteActivityOnServer, endSleepOnServer, getActivityOnServer, updateActivityOnServer } from './remote'
 import type { ActivityView } from './types'
+import { serverNow } from '@/lib/server-time'
 
 const retryable = (error: unknown) =>
   error instanceof ApiError &&
@@ -95,7 +96,7 @@ export async function updateActivity(id: string, raw: ActivityInput): Promise<Ac
   })
 }
 
-export async function endSleep(id: string, endedAt = new Date().toISOString()): Promise<ActivityView> {
+export async function endSleep(id: string, endedAt = serverNow().toISOString()): Promise<ActivityView> {
   return withQueueLock(async () => {
     const queued = takeQueued(id)
     if (queued) {

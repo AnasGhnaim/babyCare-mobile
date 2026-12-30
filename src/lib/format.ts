@@ -2,6 +2,7 @@ import { differenceInMinutes, differenceInMonths } from 'date-fns'
 import { formatInTimeZone } from 'date-fns-tz'
 import type { TFunction } from 'i18next'
 import type { Locale } from './locale'
+import { serverNow } from './server-time'
 
 export const DEFAULT_TIMEZONE = 'Asia/Amman'
 const LATE_AFTER_MS = 10 * 60_000
@@ -47,7 +48,7 @@ export const minutesBetween = (from: DateInput, to: DateInput) => differenceInMi
 export const dayInZone = (date: DateInput, timeZone = DEFAULT_TIMEZONE) =>
   formatInTimeZone(date, timeZone, 'yyyy-MM-dd')
 
-export const todayInZone = (timeZone = DEFAULT_TIMEZONE) => dayInZone(new Date(), timeZone)
+export const todayInZone = (timeZone = DEFAULT_TIMEZONE) => dayInZone(serverNow(), timeZone)
 
 /** Hour of day (0–23) on the nursery's clock. */
 export const hourInZone = (date: DateInput, timeZone = DEFAULT_TIMEZONE) =>

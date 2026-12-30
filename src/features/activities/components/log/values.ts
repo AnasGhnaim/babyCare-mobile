@@ -1,6 +1,7 @@
 import { hourInZone } from '@/lib/format'
 import type { ActivityInput } from '../../input'
 import type { ActivityType, ActivityView, SYMPTOMS } from '../../types'
+import { serverNow } from '@/lib/server-time'
 
 /** Flat form state shared by all 7 log forms; each form uses its own fields. */
 export interface LogValues {
@@ -31,7 +32,7 @@ function mealTypeAt(date: Date, timeZone: string): LogValues['mealType'] {
 
 /** New form: time = now, sensible defaults, nothing that needs typing. */
 export function defaultValues(timeZone: string, medication?: { id: string; dosage: string }): LogValues {
-  const now = new Date()
+  const now = serverNow()
   return {
     occurredAt: now.toISOString(),
     endedAt: null,

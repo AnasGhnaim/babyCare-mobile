@@ -2,7 +2,7 @@ import { meKey } from '@/features/auth/hooks'
 import type { Me } from '@/features/auth/types'
 import type { TeacherChildDetail, TeacherChildItem } from '@/features/children/types'
 import { ApiError } from '@/lib/api-error'
-import { notifyError } from '@/lib/feedback'
+import { notifyActivityError } from './errors'
 import { queryClient } from '@/lib/query-client'
 import { storage, tokenStorage } from '@/lib/storage'
 import { randomUUID } from 'expo-crypto'
@@ -11,6 +11,7 @@ import { activityInputSchema, type ActivityInput } from './input'
 import { deleteLocalPhoto, ensureActivityPhoto, isRemoteUri, toJpeg, type LocalPhoto } from './photos'
 import { createActivityOnServer } from './remote'
 import type { ActivityView } from './types'
+import { serverNow } from '@/lib/server-time'
 
 const QUEUE_KEY = 'babycare.activityQueue'
 const FILES_KEY = 'babycare.activityPhotoFiles'
@@ -137,7 +138,7 @@ export function optimisticActivity(item: QueuedItem): ActivityView {
     childId: input.childId,
     occurredAt: input.occurredAt,
     endedAt: input.type === 'SLEEP' ? (input.endedAt ?? null) : null,
-    recordedAt: new Date().toISOString(),
+    recordedAt: serverNow().toISOString(),
     recordedBy: item.userId ?? '',
     recordedByName: '',
     consumedMl: input.type === 'FEEDING' ? input.consumedMl : null,
@@ -287,7 +288,7 @@ async function processQueue() {
       removeItem(item.input.id)
       deletePhotos(item)
       forgetPhotoFiles(item.input.id)
-      notifyError(error)
+      notifyActivityError(error)
       changed()
     }
   }

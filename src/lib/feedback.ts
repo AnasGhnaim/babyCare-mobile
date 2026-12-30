@@ -14,10 +14,15 @@ export function notifySuccess(message: string) {
   toast.success(message)
 }
 
-/** Shows `errors.<code>` for any API error. */
-export function notifyError(error: unknown) {
+/** Error feedback with a message the caller chose: an error toast and an error haptic. */
+export function notifyErrorMessage(message: string) {
   haptic(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error))
-  toast.error(i18n.t(`errors.${errorCode(error)}`))
+  toast.error(message)
+}
+
+/** Shows `errors.<code>` for any API error. One argument only: it is passed straight to onError. */
+export function notifyError(error: unknown) {
+  notifyErrorMessage(i18n.t(`errors.${errorCode(error)}`))
 }
 
 export const tapHaptic = () => haptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light))

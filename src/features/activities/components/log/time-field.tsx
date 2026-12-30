@@ -8,6 +8,7 @@ import { Stepper } from '@/components/ui/stepper'
 import { Text } from '@/components/ui/text'
 import { formatTime, todayInZone } from '@/lib/format'
 import { useLocale } from '@/lib/use-locale'
+import { serverNow } from '@/lib/server-time'
 
 const EARLIER = [5, 15, 30] as const
 
@@ -30,12 +31,12 @@ export function TimeField({ label, value, onChange, timeZone, min }: TimeFieldPr
   const startOfDay = fromZonedTime(`${todayInZone(timeZone)}T00:00:00`, timeZone)
   const clamp = (date: Date) => {
     const lower = Math.max(startOfDay.getTime(), min ? new Date(min).getTime() : 0)
-    return new Date(Math.min(Date.now(), Math.max(lower, date.getTime()))).toISOString()
+    return new Date(Math.min(serverNow().getTime(), Math.max(lower, date.getTime()))).toISOString()
   }
   const choose = (minutesAgo: number) => {
     setPreset(minutesAgo)
     setCustom(false)
-    onChange(clamp(addMinutes(new Date(), -minutesAgo)))
+    onChange(clamp(addMinutes(serverNow(), -minutesAgo)))
   }
 
   const hours = Number(formatInTimeZone(value, timeZone, 'H'))
