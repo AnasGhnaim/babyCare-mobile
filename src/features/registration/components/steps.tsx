@@ -5,6 +5,7 @@ import { View } from 'react-native'
 import { Text } from '@/components/ui/text'
 import type { RegistrationForm } from '../types'
 import { DateField, MaritalStatusField, PhoneField, TextField, YesNoField } from './form-fields'
+import { IdNumberField, NationalityField, ReligionField } from './identity-fields'
 
 /** Two fields side by side (short ones, like name parts). */
 function Pair({ children }: { children: [ReactNode, ReactNode] }) {
@@ -40,9 +41,9 @@ export function ChildStep() {
       <DateField name="child.birthDate" />
       <Pair>
         <TextField name="child.birthPlace" />
-        <TextField name="child.nationality" />
+        <NationalityField section="child" />
       </Pair>
-      <TextField name="child.idNumber" autoCapitalize="characters" />
+      <IdNumberField section="child" />
     </>
   )
 }
@@ -74,10 +75,10 @@ export function ParentStep({ section }: { section: 'father' | 'mother' }) {
       <DateField name={`${section}.birthDate`} />
       <Pair>
         <TextField name={`${section}.birthPlace`} />
-        <TextField name={`${section}.nationality`} />
+        <NationalityField section={section} />
       </Pair>
-      <TextField name={`${section}.religion`} />
-      <TextField name={`${section}.idNumber`} autoCapitalize="characters" />
+      <ReligionField section={section} />
+      <IdNumberField section={section} />
       <MaritalStatusField name={`${section}.maritalStatus`} />
       <PhoneField name={`${section}.mobile`} placeholder="mobile" />
       <TextField name={`${section}.email`} optional keyboardType="email-address" autoCapitalize="none" />

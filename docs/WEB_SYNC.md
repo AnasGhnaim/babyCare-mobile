@@ -8,6 +8,28 @@ Already on the web (web README, "Synced from mobile (2026-12)"), so removed from
 
 New in mobile: the nursery's paper registration form, filled once per child by a guardian on their first sign-in. Until it is submitted, the parent app shows only the form. It can be read back afterwards in Settings under "Child registration information". The API has the endpoints (babycare-api `registrations` module) and mobile calls them from `src/features/registration/api.ts`.
 
+**Submitting renames the child (2026-12-30, owner decision).** The child's `name` becomes the form's first, father's and family name, for example "ليان أحمد العمري"; the grandfather's name stays on the form only. The API does it in the same transaction and audits it as `child.updated` with `changes: { name, from, source: 'registration' }`. Nothing is renamed or audited when the name is unchanged. The admin can still edit the name on the web afterwards. **Web:** the child's name can now change without an admin edit. The audit log should show "renamed from the registration form".
+
+**The form's parents are offered at check-out (2026-12-30).** Submitting the form also makes its father and mother choosable at check-out, through the existing tables, with no new fields:
+- **Has an account on the child:** a parent who already has an account on the child stays that `ChildGuardian`. If the guardian's `relation` was empty, it is set to `الأب` or `الأم`. The account is found, in this order, by:
+  1. its relation: a guardian marked الأب, والد or Father is the form's father, whatever the names (the same goes for the mother);
+  2. the same email;
+  3. the same name, with أ/ا, ة/ه and ى/ي treated alike;
+  4. the parent filling in the form, by first name, when only one form parent has it.
+- **No account:** any other parent becomes an `AuthorizedPickup` with relation `الأب` / `الأم` and the form's mobile, audited as `pickup.created` with `source: 'registration'`. This is skipped if an active pickup already is that parent, by the same relation or the same name.
+- **Emergency contact:** not added, because being someone to call does not authorize someone to collect the child.
+- **Web:** nothing to build. These pickups appear in the child's pickup list, where the admin can edit or remove them as usual.
+
+**Stricter fields, Jordan rules (2026-12-31).** Enforced by the mobile form and the API:
+- **`nationality`** (child, father, mother) is an ISO 3166-1 alpha-2 code from a fixed list, for example `JO` or `SY`. The list is `src/features/registration/countries.ts`, which has the Arabic and English names; the API keeps the same codes in `registrations/countries.ts`.
+- **`religion`** (father, mother) is `MUSLIM` or `CHRISTIAN`.
+- **`idNumber`** is exactly 10 digits for a Jordanian (`nationality: JO`). For anyone else it's a passport number of 6–15 letters and digits. It's stored without spaces, in capitals and ASCII digits.
+- **Names** (the four parts, and the emergency contact's name) are letters only, in any script, plus spaces, `-` and `'`.
+- **Mobile** is a Jordanian mobile: 07 followed by 7, 8 or 9, then 7 digits. **Work and emergency phones** can be a mobile or a landline (02, 03, 05 or 06, then 7 digits).
+- **New validation codes:** `validation.mobileJo`, `validation.phoneJo`, `validation.nationalIdJo`, `validation.passport`, `validation.nameLetters`, `validation.chooseNationality`.
+
+**Web:** show `nationality` by its country name and `religion` translated. Forms submitted before this change hold free text in both fields; show those as stored.
+
 **Endpoints:**
 - `GET /api/v1/parent/children/:childId/registration` returns the `ChildRegistration`, or 404 `notFound` when none has been submitted.
 - `POST /api/v1/parent/children/:childId/registration` saves it once. A second submission gets 409 `registrationSubmitted` (a new error code for both apps); corrections go through the nursery.

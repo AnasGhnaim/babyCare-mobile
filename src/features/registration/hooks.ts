@@ -51,6 +51,8 @@ export function useSubmitRegistration() {
     onSuccess: (registration) => {
       clearDraft(registration.childId)
       client.setQueryData(registrationKey(registration.childId), registration)
+      // The API renames the child to the name on the form: reload the children everywhere.
+      void client.invalidateQueries({ queryKey: [...parentKey, 'children'] })
       notifySuccess(t('registration.submitted'))
     },
     onError: (error, { childId }) => {
@@ -58,6 +60,7 @@ export function useSubmitRegistration() {
       if (error instanceof ApiError && error.code === 'registrationSubmitted') {
         clearDraft(childId)
         void client.invalidateQueries({ queryKey: registrationKey(childId) })
+        void client.invalidateQueries({ queryKey: [...parentKey, 'children'] })
       }
       notifyError(error)
     },

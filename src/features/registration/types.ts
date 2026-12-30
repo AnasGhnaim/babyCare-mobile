@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { emailSchema } from '@/features/auth/types'
-import { JO_MOBILE, nationalDigits, toE164 } from '@/lib/phone'
+import { nationalDigits, toAsciiDigits } from '@/lib/phone'
 import { optionalText, requiredText } from '@/lib/text-schema'
+import { COUNTRY_CODES, JORDAN } from './countries'
 
 /**
  * The nursery's paper registration form, field for field (see docs/WEB_SYNC.md).
@@ -16,12 +17,21 @@ const pastDate = z.iso
   .refine((v) => v >= '1900-01-01', 'validation.date')
   .refine((v) => v <= today(), 'validation.futureDate')
 
-/** A Jordanian mobile, typed any way (079…, +962 79…). */
-const mobile = z.string().refine((v) => JO_MOBILE.test(toE164(v)), 'validation.phone')
+/*
+ * Jordanian numbers (TRC numbering plan), checked on the national digits so 079…, +962 79… and
+ * 00962 79… are all accepted:
+ *   mobile   07 + 7/8/9 + 7 digits (Zain, Orange, Umniah) → 9 national digits 7[789]XXXXXXX
+ *   landline 0 + area 2/3/5/6 + 7 digits (north, south, centre, Amman) → 8 national digits
+ */
+const JO_MOBILE_DIGITS = /^7[789]\d{7}$/
+const JO_LANDLINE_DIGITS = /^[2356]\d{7}$/
+const isMobile = (v: string) => JO_MOBILE_DIGITS.test(nationalDigits(v))
+const isPhone = (v: string) => isMobile(v) || JO_LANDLINE_DIGITS.test(nationalDigits(v))
 
-/** Any phone (landline or mobile): 8 or 9 national digits. Empty allowed when optional. */
-const anyPhone = z.string().refine((v) => /^\d{8,9}$/.test(nationalDigits(v)), 'validation.phone')
-const optionalPhone = z.string().refine((v) => !v.trim() || /^\d{8,9}$/.test(nationalDigits(v)), 'validation.phone')
+const mobile = z.string().refine(isMobile, 'validation.mobileJo')
+/** A mobile or a landline. Empty allowed when optional. */
+const anyPhone = z.string().refine(isPhone, 'validation.phoneJo')
+const optionalPhone = z.string().refine((v) => !v.trim() || isPhone(v), 'validation.phoneJo')
 
 const optionalEmail = z.union([z.literal(''), emailSchema])
 
@@ -42,22 +52,50 @@ const count = (max: number) =>
 export const MARITAL_STATUSES = ['MARRIED', 'DIVORCED', 'WIDOWED', 'SEPARATED'] as const
 export type MaritalStatus = (typeof MARITAL_STATUSES)[number]
 
+/** A name: letters in any script, spaces, hyphen and apostrophe (عبد الله, Al-Khatib, O’Neil). No digits. */
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M}\s'’-]*$/u
+const nameText = (max: number) => requiredText(max).refine((v) => NAME.test(v.trim()), 'validation.nameLetters')
+
 /** The four name parts used on Jordanian documents. */
 const names = {
-  firstName: requiredText(40),
-  fatherName: requiredText(40),
-  grandfatherName: requiredText(40),
-  familyName: requiredText(40),
+  firstName: nameText(40),
+  fatherName: nameText(40),
+  grandfatherName: nameText(40),
+  familyName: nameText(40),
 }
 
-export const childSchema = z.object({
-  ...names,
-  nickname: optionalText(40),
-  birthDate: pastDate,
-  birthPlace: requiredText(80),
-  nationality: requiredText(40),
-  idNumber: requiredText(20),
-})
+export const RELIGIONS = ['MUSLIM', 'CHRISTIAN'] as const
+export type Religion = (typeof RELIGIONS)[number]
+
+const nationality = z
+  .string()
+  .refine((v) => (COUNTRY_CODES as readonly string[]).includes(v), 'validation.chooseNationality')
+
+/** The ID as compared: ASCII digits, no spaces, capital letters. */
+export const normalizeId = (v: string) => toAsciiDigits(v).replace(/\s/g, '').toUpperCase()
+/**
+ * Jordanian national number: exactly 10 digits. Anyone else gives a passport number:
+ * 6 to 15 letters and digits. Checked against the section's own nationality.
+ */
+const idRule = <T extends { nationality: string; idNumber: string }>(v: T, ctx: z.RefinementCtx) => {
+  const id = normalizeId(v.idNumber)
+  if (!id) ctx.addIssue({ code: 'custom', path: ['idNumber'], message: 'validation.required' })
+  else if (v.nationality === JORDAN && !/^\d{10}$/.test(id))
+    ctx.addIssue({ code: 'custom', path: ['idNumber'], message: 'validation.nationalIdJo' })
+  else if (v.nationality !== JORDAN && !/^[A-Z0-9]{6,15}$/.test(id))
+    ctx.addIssue({ code: 'custom', path: ['idNumber'], message: 'validation.passport' })
+}
+
+export const childSchema = z
+  .object({
+    ...names,
+    nickname: optionalText(40),
+    birthDate: pastDate,
+    birthPlace: requiredText(80),
+    nationality,
+    idNumber: z.string(),
+  })
+  .superRefine(idRule)
 
 export const healthSchema = z
   .object({
@@ -86,26 +124,31 @@ export const healthSchema = z
     },
   )
 
-export const parentSchema = z.object({
-  ...names,
-  birthDate: pastDate,
-  birthPlace: requiredText(80),
-  nationality: requiredText(40),
-  religion: requiredText(40),
-  idNumber: requiredText(20),
-  mobile,
-  workplace: optionalText(80),
-  workPhone: optionalPhone,
-  maritalStatus: z
-    .enum(MARITAL_STATUSES, { error: 'validation.chooseOne' })
-    .nullable()
-    .refine((v) => v !== null, 'validation.chooseOne'),
-  address: requiredText(200),
-  email: optionalEmail,
-})
+export const parentSchema = z
+  .object({
+    ...names,
+    birthDate: pastDate,
+    birthPlace: requiredText(80),
+    nationality,
+    religion: z
+      .enum(RELIGIONS, { error: 'validation.chooseOne' })
+      .nullable()
+      .refine((v) => v !== null, 'validation.chooseOne'),
+    idNumber: z.string(),
+    mobile,
+    workplace: optionalText(80),
+    workPhone: optionalPhone,
+    maritalStatus: z
+      .enum(MARITAL_STATUSES, { error: 'validation.chooseOne' })
+      .nullable()
+      .refine((v) => v !== null, 'validation.chooseOne'),
+    address: requiredText(200),
+    email: optionalEmail,
+  })
+  .superRefine(idRule)
 
 export const emergencySchema = z.object({
-  name: requiredText(80),
+  name: nameText(80),
   relation: requiredText(40),
   phone: anyPhone,
 })
@@ -134,8 +177,20 @@ export const registrationSchema = z.object({
 export type RegistrationForm = z.input<typeof registrationSchema>
 export type ParentInfo = RegistrationForm['father']
 
+/**
+ * A parent as stored. Forms sent before the religion choice existed hold free text there
+ * (and free-text nationalities), so reading accepts any text; only a new form is strict.
+ */
+export type StoredParent = Omit<ParentInfo, 'religion'> & { religion: string | null }
+
+/** Any copy of the form to show: one being filled, or one already stored. */
+export type RegistrationView = Omit<RegistrationForm, 'father' | 'mother'> & {
+  father: StoredParent
+  mother: StoredParent
+}
+
 /** A submitted registration, as the API returns it. */
-export interface ChildRegistration extends RegistrationForm {
+export interface ChildRegistration extends RegistrationView {
   childId: string
   /** UTC ISO. Stands for the "Date" box next to the signature. */
   submittedAt: string
@@ -162,8 +217,8 @@ const emptyParent: ParentInfo = {
   familyName: '',
   birthDate: '',
   birthPlace: '',
-  nationality: '',
-  religion: '',
+  nationality: JORDAN,
+  religion: null,
   idNumber: '',
   mobile: '',
   workplace: '',
@@ -191,7 +246,7 @@ export function emptyRegistration(child: { name: string; birthDate: string }): R
       nickname: '',
       birthDate: child.birthDate,
       birthPlace: '',
-      nationality: '',
+      nationality: JORDAN,
       idNumber: '',
     },
     health: {

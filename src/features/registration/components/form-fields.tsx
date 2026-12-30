@@ -7,18 +7,19 @@ import { DateInput } from '@/components/ui/date-input'
 import { Input } from '@/components/ui/input'
 import { Text } from '@/components/ui/text'
 import { cn } from '@/lib/cn'
+import { toAsciiDigits } from '@/lib/phone'
 import { useBrandColors } from '@/theme/brand'
 import { MARITAL_STATUSES, type RegistrationForm } from '../types'
 import type ar from '@/locales/ar.json'
 
-type Name = FieldPath<RegistrationForm>
+export type Name = FieldPath<RegistrationForm>
 export type FieldLabel = keyof (typeof ar)['registration']['fields']
 type Placeholder = keyof (typeof ar)['registration']['placeholders']
 
 /** "father.mobile" → "mobile": labels are shared by the child, father and mother sections. */
 export const leafOf = (name: string) => name.split('.').pop() as FieldLabel
 
-function useLabel(name: Name, optional?: boolean) {
+export function useLabel(name: Name, optional?: boolean) {
   const { t } = useTranslation()
   const label = t(`registration.fields.${leafOf(name)}`)
   return optional ? `${label} (${t('registration.optional')})` : label
@@ -31,9 +32,24 @@ interface TextFieldProps {
   keyboardType?: KeyboardTypeOptions
   placeholder?: Placeholder
   autoCapitalize?: 'none' | 'words' | 'sentences' | 'characters'
+  maxLength?: number
+  /** Drops what the field can't hold as it is typed (e.g. letters in a phone number). */
+  sanitize?: (value: string) => string
+  /** Help under the field when there is no error. */
+  hint?: string
 }
 
-export function TextField({ name, optional, multiline, keyboardType, placeholder, autoCapitalize }: TextFieldProps) {
+export function TextField({
+  name,
+  optional,
+  multiline,
+  keyboardType,
+  placeholder,
+  autoCapitalize,
+  maxLength,
+  sanitize,
+  hint,
+}: TextFieldProps) {
   const { t } = useTranslation()
   const { control } = useFormContext<RegistrationForm>()
   const label = useLabel(name, optional)
@@ -45,9 +61,11 @@ export function TextField({ name, optional, multiline, keyboardType, placeholder
         <Input
           label={label}
           value={(field.value as string | undefined) ?? ''}
-          onChangeText={field.onChange}
+          onChangeText={(v) => field.onChange(sanitize ? sanitize(v) : v)}
           onBlur={field.onBlur}
           error={fieldState.error?.message}
+          hint={hint}
+          maxLength={maxLength}
           placeholder={placeholder ? t(`registration.placeholders.${placeholder}`) : undefined}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -60,7 +78,13 @@ export function TextField({ name, optional, multiline, keyboardType, placeholder
   )
 }
 
-/** Phones are typed freely (079…, +962…); the schema checks them and api.ts stores E.164. */
+/** Digits, + and spaces only (Arabic-Indic digits become ASCII). */
+const phoneChars = (v: string) =>
+  toAsciiDigits(v)
+    .replace(/[^\d+ ]/g, '')
+    .slice(0, 17)
+
+/** Phones: 079…, +962 79… or 00962 79…; the schema checks Jordan's numbering, api.ts stores E.164. */
 export function PhoneField({
   name,
   optional,
@@ -77,6 +101,7 @@ export function PhoneField({
       keyboardType="phone-pad"
       placeholder={placeholder}
       autoCapitalize="none"
+      sanitize={phoneChars}
     />
   )
 }
@@ -95,13 +120,14 @@ export function DateField({ name }: { name: Name }) {
           onChange={field.onChange}
           onBlur={field.onBlur}
           error={fieldState.error?.message}
+          maximumDate={new Date()}
         />
       )}
     />
   )
 }
 
-function ChoiceError({ message }: { message?: string }) {
+export function ChoiceError({ message }: { message?: string }) {
   const { t } = useTranslation()
   if (!message) return null
   return (

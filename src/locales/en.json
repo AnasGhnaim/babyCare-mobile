@@ -98,7 +98,13 @@
     "invalid": "This value isn't valid.",
     "unknownField": "This field isn't recognized.",
     "childOrder": "The order is larger than the number of family members",
-    "accept": "Please accept this declaration"
+    "accept": "Please accept this declaration",
+    "nameLetters": "Use letters only, no digits or symbols",
+    "chooseNationality": "Choose a nationality from the list",
+    "nationalIdJo": "A Jordanian national number has 10 digits",
+    "passport": "A passport number has 6 to 15 letters and digits",
+    "mobileJo": "A mobile number has 10 digits and starts with 077, 078 or 079",
+    "phoneJo": "Enter a mobile (077, 078, 079) or a landline (02, 03, 05, 06) number"
   },
   "roles": {
     "TEACHER": "Teacher",
@@ -321,7 +327,8 @@
       "permissionDenied": "Allow camera access in Settings.",
       "count_one": "{{count}} photo",
       "count_other": "{{count}} photos"
-    }
+    },
+    "timeRefused": "The time must be today and not in the future. Check your phone’s date and time."
   },
   "enums": {
     "milkType": {
@@ -556,11 +563,23 @@
       "title": "Child registration information",
       "empty": "No registration form has been submitted for this child yet.",
       "submittedOn": "Submitted on {{date}}"
+    },
+    "chooseCountry": "Choose a country",
+    "searchCountry": "Search for a country",
+    "noCountry": "No country by that name",
+    "religions": {
+      "MUSLIM": "Muslim",
+      "CHRISTIAN": "Christian"
+    },
+    "hints": {
+      "nationalId": "Jordanian national number: 10 digits",
+      "passport": "Passport number: 6 to 15 letters and digits"
     }
   },
   "dateInput": {
     "day": "DD",
     "month": "MM",
-    "year": "YYYY"
+    "year": "YYYY",
+    "calendar": "Choose from calendar"
   }
 }

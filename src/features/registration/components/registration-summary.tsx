@@ -7,7 +7,8 @@ import { LtrText, Text } from '@/components/ui/text'
 import { formatDay } from '@/lib/format'
 import { formatPhone, toE164 } from '@/lib/phone'
 import { useLocale } from '@/lib/use-locale'
-import { STEPS, type ParentInfo, type RegistrationForm, type Step } from '../types'
+import { countryName } from '../countries'
+import { RELIGIONS, STEPS, type Religion, type RegistrationView, type StoredParent, type Step } from '../types'
 import type { FieldLabel } from './form-fields'
 
 type Value = { kind: 'text' | 'date' | 'phone'; value: string } | { kind: 'bool'; value: boolean | null }
@@ -25,13 +26,13 @@ const nameRows = (p: { firstName: string; fatherName: string; grandfatherName: s
   ['familyName', text(p.familyName)],
 ]
 
-function parentRows(p: ParentInfo, marital: string): Row[] {
+function parentRows(p: StoredParent, marital: string, country: string, religion: string): Row[] {
   return [
     ...nameRows(p),
     ['birthDate', date(p.birthDate)],
     ['birthPlace', text(p.birthPlace)],
-    ['nationality', text(p.nationality)],
-    ['religion', text(p.religion)],
+    ['nationality', text(country)],
+    ['religion', text(religion)],
     ['idNumber', text(p.idNumber)],
     ['maritalStatus', text(marital)],
     ['mobile', phone(p.mobile)],
@@ -43,9 +44,15 @@ function parentRows(p: ParentInfo, marital: string): Row[] {
 }
 
 /** Everything entered, section by section. With `onEdit`, each section links back to its step. */
-export function RegistrationSummary({ data, onEdit }: { data: RegistrationForm; onEdit?: (step: number) => void }) {
+export function RegistrationSummary({ data, onEdit }: { data: RegistrationView; onEdit?: (step: number) => void }) {
   const { t } = useTranslation()
-  const marital = (p: ParentInfo) => (p.maritalStatus ? t(`registration.marital.${p.maritalStatus}`) : '')
+  const locale = useLocale()
+  const marital = (p: StoredParent) => (p.maritalStatus ? t(`registration.marital.${p.maritalStatus}`) : '')
+  // Codes from the lists show by name; free text from older forms shows as typed.
+  const religion = (v: string | null) =>
+    !v ? '' : (RELIGIONS as readonly string[]).includes(v) ? t(`registration.religions.${v as Religion}`) : v
+  const parent = (p: StoredParent) =>
+    parentRows(p, marital(p), countryName(p.nationality, locale), religion(p.religion))
   const { child, health, father, mother, emergency } = data
 
   const sections: [Step, Row[]][] = [
@@ -56,7 +63,7 @@ export function RegistrationSummary({ data, onEdit }: { data: RegistrationForm; 
         ['nickname', text(child.nickname)],
         ['birthDate', date(child.birthDate)],
         ['birthPlace', text(child.birthPlace)],
-        ['nationality', text(child.nationality)],
+        ['nationality', text(countryName(child.nationality, locale))],
         ['idNumber', text(child.idNumber)],
       ],
     ],
@@ -73,8 +80,8 @@ export function RegistrationSummary({ data, onEdit }: { data: RegistrationForm; 
         ['traits', text(health.traits)],
       ],
     ],
-    ['father', parentRows(father, marital(father))],
-    ['mother', parentRows(mother, marital(mother))],
+    ['father', parent(father)],
+    ['mother', parent(mother)],
     [
       'emergency',
       [

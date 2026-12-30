@@ -1,8 +1,10 @@
+import { format } from 'date-fns'
 import { useRef, useState, type ComponentRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TextInput, View } from 'react-native'
 import { cn } from '@/lib/cn'
 import { toAsciiDigits } from '@/lib/phone'
+import { CalendarButton } from './calendar-button'
 import { Input } from './input'
 import { Text } from './text'
 
@@ -14,6 +16,8 @@ interface DateInputProps {
   onBlur?: () => void
   /** i18n key or text. */
   error?: string
+  /** Latest date the calendar offers (birth dates: today). */
+  maximumDate?: Date
 }
 
 const split = (value: string) => {
@@ -22,11 +26,11 @@ const split = (value: string) => {
 }
 
 /**
- * Day / month / year boxes with a number pad (birth dates go back decades: a calendar is
- * slow there). Moves to the next box when one is full. Day comes first, as on Jordanian
- * forms; the row follows the app direction.
+ * Day / month / year boxes with a number pad, plus a calendar button for the phone's date picker:
+ * typing is quickest for a birth date decades back, the calendar for a recent one. Moves to the
+ * next box when one is full. Day comes first, as on Jordanian forms; the row follows the app direction.
  */
-export function DateInput({ label, value, onChange, onBlur, error }: DateInputProps) {
+export function DateInput({ label, value, onChange, onBlur, error, maximumDate }: DateInputProps) {
   const { t } = useTranslation()
   const [parts, setParts] = useState(() => split(value))
   const monthRef = useRef<ComponentRef<typeof TextInput>>(null)
@@ -40,6 +44,15 @@ export function DateInput({ label, value, onChange, onBlur, error }: DateInputPr
     else onChange(day || month || year ? `${year}-${month}-${day}` : '')
     if (next[part].length === max) (part === 'day' ? monthRef : part === 'month' ? yearRef : null)?.current?.focus()
   }
+
+  // A date picked on the calendar fills the boxes too.
+  const pick = (date: Date) => {
+    const iso = format(date, 'yyyy-MM-dd')
+    setParts(split(iso))
+    onChange(iso)
+    onBlur?.()
+  }
+  const complete = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : null
 
   const box = 'text-center px-2'
   return (
@@ -84,6 +97,13 @@ export function DateInput({ label, value, onChange, onBlur, error }: DateInputPr
             className={cn(box, error && 'border-destructive')}
           />
         </View>
+        <CalendarButton
+          value={complete}
+          onPick={pick}
+          minimumDate={new Date('1900-01-01T12:00:00')}
+          maximumDate={maximumDate}
+          label={`${label}, ${t('dateInput.calendar')}`}
+        />
       </View>
       {error && (
         <Text variant="caption" tone="destructive" accessibilityLiveRegion="polite">
